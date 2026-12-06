@@ -118,25 +118,37 @@ body.sea{--gd:#6ec6d8;--gl:#d8f0f5;--pk:#e1f2f6;--bg:#eef7f9}
 .w.pinw{background:var(--pbg);border-color:var(--bd);box-shadow:0 0 0 4px var(--pring)}.w.pinw .it{border-left-width:9px}.w.pinw .nb{background:var(--pring);color:#3b2f2a}
 .pintop{background:var(--pring);color:#3b2f2a;font-weight:800;font-size:13px;padding:3px 14px;border-bottom:2px solid var(--bd);letter-spacing:1px;text-align:right}body.sea .pintop,body.sea .w.pinw .nb{color:#fff}
 @keyframes fl{0%,55%{background:var(--gl);box-shadow:0 0 0 4px var(--gd)}100%{background:var(--card);box-shadow:none}}
+.pl-top{font-size:12px;color:var(--mu);margin:0 0 8px;text-align:center}
+.tip{background:var(--gl);border:2px solid var(--bd);border-radius:14px;padding:7px 10px;font-size:13px;font-weight:700;margin-bottom:8px}.tip.warn{background:var(--pk);color:#e11d48}
+.w.nx1{box-shadow:0 0 0 4px var(--gd)}.w.nx1 .pintop{text-align:left;background:var(--gd)}.w.ref{opacity:.62}
+.eta{font-size:12px;color:var(--mu);margin-top:2px}
+.prb{border:0;background:none;font-size:15px;padding:0 3px 0 0;cursor:pointer;vertical-align:1px}.prb:disabled{cursor:default}
+.it .rc{flex-direction:column;gap:6px}.w[data-w] .it{min-height:92px}.dn{width:34px;height:34px;border-radius:50%;border:2px solid var(--bd);background:var(--card);color:var(--tx);font-size:16px;font-weight:800;padding:0;cursor:pointer}
+.donel{display:flex;flex-wrap:wrap;gap:2px 12px;padding:0 12px 8px}.donel button{border:0;background:none;color:var(--mu);text-decoration:line-through;font-size:13px;padding:3px 0;cursor:pointer}
+.late{font-size:13px;color:var(--mu);padding:2px 12px}
+body.ro .own{display:none!important}
+#st{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:30;align-items:flex-end;justify-content:center}#st.on{display:flex}
+#st .bx{background:var(--card);border:2px solid var(--bd);border-bottom:0;border-radius:22px 22px 0 0;width:100%;max-width:520px;max-height:88vh;overflow:auto;padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px));display:grid;gap:10px}
+#st label{font-size:13px;color:var(--mu);display:grid;gap:2px}#st input,#st select{width:100%}.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 </style>
 </head>
 <body>
 <header><div class="in">
   <h1 id="ttl">🏰 東京迪士尼樂園一日遊</h1>
   <div class="pks"><button id="pk-land" class="on" onclick="sw('land')">🏰 陸地</button><button id="pk-sea" onclick="sw('sea')">🌊 海洋</button></div>
-  <div class="stat"><span>已排 <b id="cnt">0</b> 項</span><span>DPA 預估（單人）<b id="dpa">¥0</b></span></div>
-  <div class="tabs"><button id="t-plan" class="on" onclick="go('plan')">📅 我的行程</button><button id="t-add" onclick="go('add')">➕ 加入項目</button></div>
+  <div class="stat"><span>已排 <b id="cnt">0</b> 項</span><span>DPA 預估（單人）<b id="dpa">¥0</b></span></div><div id="sync" style="font-size:12px;margin-top:4px"></div>
+  <div class="tabs"><button id="t-plan" class="on" onclick="go('plan')">📅 我的行程</button><button id="t-add" class="own" onclick="go('add')">➕ 加入項目</button></div>
 </div></header>
 
 <div class="wrap">
   <div id="v-plan">
-    <div class="tbar"><button class="lk" id="dirb" onclick="setDir(DIRS[park]==='cw'?'ccw':'cw')" title="切換順時針／逆時針">↻</button><button class="lk" onclick="startHere()" title="從離你最近的行程開始排">🧭 從我這裡排</button><button class="lk" onclick="fetchWT()">更新等候時間</button><span class="fsz"><span>字體</span><button class="lk" data-f="1.12" onclick="setFs(1.12)">小</button><button class="lk" data-f="1.3" onclick="setFs(1.3)">中</button><button class="lk" data-f="1.5" onclick="setFs(1.5)">大</button></span><button class="lk" id="undob" onclick="undo()" title="復原上一步">↶ 復原</button></div>
+    <div class="tbar"><button class="btn own" onclick="refresh()">🔄 更新並重排</button><span class="fsz"><span>字體</span><button class="lk" data-f="1.12" onclick="setFs(1.12)">小</button><button class="lk" data-f="1.3" onclick="setFs(1.3)">中</button><button class="lk" data-f="1.5" onclick="setFs(1.5)">大</button></span><button class="lk own" id="undob" onclick="undo()" title="復原上一步">↶ 復原</button><button class="lk own" onclick="stOpen()">⚙️ 設定</button></div>
     <div id="list"></div>
     <div style="text-align:center;margin-top:24px">
       <button class="lk" onclick="exportTxt()">匯出 / 複製</button>
-      <button class="lk" id="svs" onclick="saveSample()">儲存為範例</button>
-      <button class="lk" id="smp" onclick="sample(true)">載入範例</button>
-      <button class="lk" id="clr" onclick="clearAll()">清空</button>
+      <button class="lk own" id="svs" onclick="saveSample()">儲存為範例</button>
+      <button class="lk own" id="smp" onclick="sample(true)">載入範例</button>
+      <button class="lk own" id="clr" onclick="clearAll()">清空</button>
     </div>
   </div>
 
@@ -151,16 +163,26 @@ body.sea{--gd:#6ec6d8;--gl:#d8f0f5;--pk:#e1f2f6;--bg:#eef7f9}
 <div id="sh" onclick="shBg(event)"><div class="bx">
   <div style="display:flex;justify-content:space-between;align-items:center"><b>編輯項目</b><button class="lk" onclick="closeSheet()">完成</button></div>
   <input id="sh-n" type="text" placeholder="名稱" oninput="shSet('n',this.value)">
-  <label id="sh-tw">預約時間<input id="sh-tm" type="time" onchange="shSet('tm',this.value)"></label>
+  <label id="sh-tw">預約／取餐時間<input id="sh-tm" type="time" onchange="shSet('tm',this.value)"></label>
   <label id="sh-ww">目前等候（分鐘）<input id="sh-w" type="number" min="0" max="300" inputmode="numeric" placeholder="例如 45，留空表示未知" oninput="shW(this.value)"></label>
   <label id="sh-xw"><input id="sh-x" type="checkbox" onchange="shSet('x',this.checked)"> 買 DPA（<span id="sh-p"></span>）</label>
   <input id="sh-m" type="text" placeholder="備註（抽籤、點餐、注意事項…）" oninput="shSet('note',this.value)">
-  <button class="btn ln" id="sh-pin" onclick="if(shU){setPin(shU);closeSheet()}"></button>
+  <button class="btn ln" id="sh-pin" onclick="if(shU){prTog(shU);this.textContent=prTxt(shU)}"></button>
+  <label><input id="sh-g" type="checkbox" onchange="shSet('g',this.checked)"> 👥 只有部分人能玩（其他人在附近等）</label>
   <div style="display:flex;gap:8px"><button class="btn rd" style="flex:1" onclick="shDel()">🗑 刪除</button><button class="btn" style="flex:1" onclick="closeSheet()">完成</button></div>
 </div></div>
-<div id="dpm" onclick="if(event.target===this)dpClose()"><div class="bx"><b>DPA 預約時間</b><div class="mt" id="dpm-n"></div><div style="display:flex;gap:8px;align-items:center"><select id="dpm-h"></select><b style="font-size:20px">:</b><select id="dpm-m"></select></div><div style="display:flex;gap:8px"><button class="btn ln" style="flex:1" onclick="dpSet('')">清除時間</button><button class="btn" style="flex:1" onclick="dpSet($('dpm-h').value+':'+$('dpm-m').value)">確定</button></div></div></div>
+<div id="dpm" onclick="if(event.target===this)dpClose()"><div class="bx"><b>DPA 預約時間</b><div class="mt" id="dpm-n"></div><div style="display:flex;gap:8px;align-items:center"><select id="dpm-h"></select><b style="font-size:20px">:</b><select id="dpm-m"></select></div><div style="display:flex;gap:8px"><button class="btn ln" style="flex:1" onclick="dpSet('')">清除時間</button><button class="btn" style="flex:1" onclick="dpOk()">確定</button></div></div></div>
 <button id="fab" aria-label="開啟園區地圖（可拖曳移動）">🗺️</button>
 <div id="mv"><div class="mvh"><div class="seg"><button id="mv-land" onclick="mvPark('land')">🏰 陸地</button><button id="mv-sea" onclick="mvPark('sea')">🌊 海洋</button></div><button class="btn ln" onclick="mvZoom(1/1.4)">－</button><button class="btn ln" onclick="mvZoom(1.4)">＋</button><button class="btn ln" onclick="mvReset()">還原</button><button class="btn" onclick="mvClose()">✕</button></div><div class="mvf"><button id="f-r" onclick="mvF('r')">🎢 設施</button><button id="f-h" onclick="mvF('h')">✨ 表演</button><button id="f-f" onclick="mvF('f')">🍴 餐廳</button><button id="f-s" onclick="mvF('s')">🛍 商店</button><button id="f-w" onclick="mvF('w')">🚻 洗手間</button><button id="f-p" class="on" onclick="mvF('p')">📍 行程</button><button id="f-me" onclick="meTog()">🔵 我的位置</button><button id="f-sim" onclick="simTog()">🧪 模擬位置</button></div><div id="mv-box"><div id="mv-tip" style="display:none"></div><div id="mv-wrap"><img id="mv-img" alt="園區地圖" draggable="false"><div id="mv-pins"></div></div></div><div id="mv-card"></div></div>
+<div id="st" onclick="if(event.target===this)stClose()"><div class="bx">
+  <div style="display:flex;justify-content:space-between;align-items:center"><b>⚙️ 設定（<span id="st-pk"></span>）</b><button class="lk" onclick="stClose()">完成</button></div>
+  <div class="g2"><label>入園<input id="st-open" type="time" onchange="stSave()"></label><label>閉園<input id="st-close" type="time" onchange="stSave()"></label><label>午餐（空白＝不固定）<input id="st-lunch" type="time" onchange="stSave()"></label><label>晚餐（空白＝不固定）<input id="st-dinner" type="time" onchange="stSave()"></label></div>
+  <label>每玩幾小時休息 15 分<select id="st-brk" onchange="stSave()"><option value="0">不排休息</option><option value="1.5">1.5 小時</option><option value="2">2 小時</option><option value="3">3 小時</option></select></label>
+  <div class="g2"><label>填空：走路最多（分）<input id="st-fw" type="number" min="1" max="30" inputmode="numeric" onchange="stSave()"></label><label>填空：排隊最多（分）<input id="st-fq" type="number" min="0" max="120" inputmode="numeric" onchange="stSave()"></label></div>
+  <div class="mt">午餐／晚餐會套到行程裡沒設時間的餐廳（依加入順序）。走路時間用地圖直線距離估算。DPA 隔多久能再買以官方 App 為準。</div>
+  <hr style="border:0;border-top:1px solid var(--ln);width:100%;margin:2px 0">
+  <b>👥 同行即時同步</b><div id="st-sync" class="mt"></div>
+</div></div>
 <div id="toast"></div>
 <div id="mod"><div class="bx">
   <b>純文字行程（可貼到 LINE / 備忘錄）</b>
@@ -243,16 +265,16 @@ S('zbelieve','Believe！～Sea of Dreams～（夜間港灣秀）','地中海港�
 S('zdance','Dance the Globe!（舞動地球）','美國海濱',25,['12:50','14:35','16:55','18:40'],2500,'App 抽選；限定至 2027/3/31');
 S('zdream','Dreams Take Flight（夢想起飛）','失落河三角洲',25,['11:00','12:25','13:50','15:55','17:20'],2500,'App 抽選');
 S('zsparkle','Sparkling Jubilee Celebration（25 週年）','地中海港灣',25,['10:30','14:00'],0,'場次以當日 App 為準');
-F('zcanaletto','リストランテ・ディ・カナレット（義式）','地中海港灣',60,'建議預約');
-F('zzambini','ザンビーニ・ブラザーズ・リストランテ（義式）','地中海港灣',60,'建議預約');
-F('zportofino','カフェ・ポルトフィーノ（義式輕食）','地中海港灣',40);
-F('znydeli','ニューヨーク・デリ（三明治）','美國海濱',35);
-F('zteddy','テディ・ルーズヴェルト・ラウンジ','美國海濱',60,'建議預約');
-F('zhorizon','ホライズンベイ・レストラン（中華）','發現港',45);
-F('zmiguel','ミゲルズ・エルドラド・キャンティーナ（墨西哥）','失落河三角洲',40);
-F('zyucatan','ユカタン・ベースキャンプ・グリル（烤肉）','失落河三角洲',40);
-F('zcasbah','カスバ・フードコート（咖哩）','阿拉伯海岸',40);
-F('zvolcania','ヴォルケイニア・レストラン','神秘島',40);
+F('zcanaletto','卡納雷托餐廳 Ristorante di Canaletto（義式）','地中海港灣',60,'建議預約');
+F('zzambini','尚比尼兄弟餐廳 Zambini Brothers\' Ristorante（義式）','地中海港灣',60,'建議預約');
+F('zportofino','波多菲諾咖啡坊 Café Portofino（義式）','地中海港灣',40);
+F('znydeli','紐約美味房 New York Deli（三明治）','美國海濱',35);
+F('zteddy','泰迪羅斯福歡飲廳 Teddy Roosevelt Lounge','美國海濱',60,'建議預約');
+F('zhorizon','水平線海灣餐廳 Horizon Bay Restaurant（中華）','發現港',45);
+F('zmiguel','米格勒黃金國快餐中心 Miguel\'s El Dorado Cantina（墨西哥）','失落河三角洲',40);
+F('zyucatan','猶加敦基地營燒烤 Yucatan Base Camp Grill（烤肉）','失落河三角洲',40);
+F('zcasbah','凱茲堡餐飲廣場 Casbah Food Court（咖哩）','阿拉伯海岸',40);
+F('zvolcania','火山餐廳 Vulcania Restaurant（中華）','神秘島',40);
 const SS=[['zsteam',0,0,'至 11/30 休止'],['zsoar',0,1,'身高限制：102cm 以上'],['ztoy',0,1,''],['zerail',0,0,'連接發現港'],['zbigcity',0,0,'11/10–12/25 休止 非常無聊可玩'],['znemo',0,0,'身高限制：90cm 以上'],['ztink',0,0,''],['zrap',0,1,''],['zcarpet',0,0,''],['zsindbad',0,0,''],['zcaravan',0,0,''],['zlamp',0,0,''],['zflounder',0,0,'身高限制：90cm 以上'],['zscuttle',0,0,''],['z20k',0,0,'']];
 
 // ===== 狀態 =====
@@ -286,20 +308,8 @@ function savePin(){try{localStorage.setItem('tdl_pinu',JSON.stringify(PINU))}cat
 // 有置頂項目時：從該項目開始，依目前方向（順/逆時針）繞一圈接續排列
 // 置頂項目所在的整個區域移到最前面（區內從置頂項目開始繞），其他區域依方向接續
 // 區域之間依順/逆時針；區域內從上一個項目出發，每次挑最近的下一個
-const sorted=()=>{
-  const L=[...it].sort(cmp),P=PINS[park]||{},pos=i=>P[sid(i)],p=L.find(i=>i.u===PINU[park]);
-  const A=[];L.forEach(i=>{let g=A.find(g=>g.a===i.a);if(!g)A.push(g={a:i.a,l:[]});g.l.push(i)});
-  let G=A;if(p){const gi=A.findIndex(g=>g.a===p.a);G=[...A.slice(gi),...A.slice(0,gi)]}
-  const out=[];let prev=null;
-  G.forEach((g,gk)=>{
-    let rest=g.l.filter(pos),no=g.l.filter(i=>!pos(i));
-    if(gk===0&&p){out.push(p);rest=rest.filter(i=>i!==p);no=no.filter(i=>i!==p);if(pos(p))prev=pos(p)}
-    if(!prev&&rest.length){const f=rest.shift();out.push(f);prev=pos(f)}
-    while(rest.length){let k=0,bd=Infinity;rest.forEach((i,j)=>{const q=pos(i),d=(q[0]-prev[0])**2+(q[1]-prev[1])**2;if(d<bd){bd=d;k=j}});const n=rest.splice(k,1)[0];out.push(n);prev=pos(n)}
-    out.push(...no);
-  });
-  return out;
-};
+// 行程順序＝自動排序的結果（已玩過的不算）
+const sorted=()=>{const P=PLAN[park],o=[],seen=new Set();if(P&&P.seq)P.seq.forEach(x=>{const i=x.u&&it.find(y=>y.u===x.u&&!y.done);if(i&&!seen.has(i.u)){seen.add(i.u);o.push(i)}});it.forEach(i=>{if(!i.done&&!seen.has(i.u))o.push(i)});return o};
 // ===== 復原上一步 =====
 const UND={land:[],sea:[]},CUR={land:null,sea:null};let lastRec=0,noRec=false;
 const snap=()=>JSON.stringify({it,p:PINU[park],d:DIRS[park]});
@@ -313,7 +323,7 @@ function undo(){
 function setPin(u){PINU[park]=PINU[park]===u?'':u;savePin();render();toast(PINU[park]?'已置頂，其他行程依'+(DIRS[park]==='cw'?'順':'逆')+'時針接續排列':'已取消置頂')}
 
 let WT={land:{},sea:{}};try{const w=JSON.parse(localStorage.getItem('tdl_wt')||'null');if(w)WT=Object.assign(WT,w)}catch(e){}
-function saveWT(){try{localStorage.setItem('tdl_wt',JSON.stringify(WT))}catch(e){}}
+function saveWT(){if(RO)return;try{localStorage.setItem('tdl_wt',JSON.stringify(WT))}catch(e){}syncPush()}
 const QK={zsoar:['soaring'],zgondola:['gondola'],zsteam:['transit steamer'],zfort:['fortress'],ztower:['tower of terror'],ztoy:['toy story mania'],zbigcity:['big city vehicles'],zerail:['electric railway'],znemo:['nemo'],zindy:['indiana jones'],zrage:['raging spirits'],zfrozen:['frozen','anna and elsa'],zrap:['rapunzel'],zpan:['peter pan'],ztink:['tinker bell','tinkerbell'],zcarpet:['flying carpets','jasmine'],zsindbad:['sindbad'],zcaravan:['caravan carousel'],zlamp:['magic lamp'],zjelly:['jumpin','jellyfish'],zblow:['blowfish'],zflounder:['flounder'],zscuttle:['scuttle'],zwhirl:['whirlpool'],zariel:["ariel's playground"],zmtheater:['mermaid lagoon theater'],zcenter:['center of the earth'],z20k:['20,000','20000'],beauty:['beauty and the beast'],pooh:['pooh'],haunted:['haunted'],smallworld:['small world'],peterpan:['peter pan'],snowwhite:['snow white'],pinocchio:['pinocchio'],dumbo:['dumbo'],carousel:['carrousel','carousel'],tea:['alice'],baymax:['baymax'],monsters:['monsters'],startours:['star tours'],stitch:['stitch encounter','stitch'],bigthunder:['big thunder'],splash:['splash'],canoe:['canoe'],marktwain:['mark twain'],tomsawyer:['tom sawyer'],countrybear:['country bear'],shooting:['shootin'],pirates:['pirates'],jungle:['jungle cruise'],railroad:['railroad'],tiki:['tiki'],roger:['roger rabbit'],gadget:['gadget'],goofy:["goofy"],minnie:["minnie's house","minnie"],omnibus:['omnibus']};
 async function getJ(u){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),9000);try{const r=await fetch(u,{signal:ctl.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(to)}}
 async function getTP(pkn){
@@ -351,11 +361,12 @@ function wtBadge(i){
   const cl=w.a?'a':'m';
   return `<span class="wt ${cl}" title="${w.a?'自動':'手動'}・${ago}更新">⏱ ${w.m} 分</span>`;
 }
-function save(){try{localStorage.setItem(K,JSON.stringify(it))}catch(e){}rec()}
+function save(){if(RO)return;try{localStorage.setItem(K,JSON.stringify(it))}catch(e){}rec();syncPush()}
 function saveOff(){try{localStorage.setItem('tdl_off',JSON.stringify(OFF))}catch(e){}}
 function saveDir(){try{localStorage.setItem('tdl_dir',JSON.stringify(DIRS))}catch(e){}rec()}
 function dd(){const seen=new Set();it=it.filter(i=>i.s!=='zaqua'&&i.s!=='zstorm').filter(i=>{const k=sid(i)||i.u;if(seen.has(k))return false;seen.add(k);return true})}
 function load(){
+  if(RO){it=((ROD[park]||{}).it||[]).filter(Boolean);return}
   try{
     const s=localStorage.getItem(K);
     if(s){it=JSON.parse(s);dd();return}
@@ -368,27 +379,43 @@ function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clear
 function setFs(f){document.documentElement.style.setProperty('--fz',f);try{localStorage.setItem('tdl_fs2',f)}catch(e){}document.querySelectorAll('.fsz .lk').forEach(b=>{const on=+b.dataset.f===+f;b.style.fontWeight=on?'800':'';b.style.color=on?'var(--tx)':''})}
 {let f=1;try{f=+localStorage.getItem('tdl_fs2')||1.12}catch(e){}setTimeout(()=>setFs(f),0)}
 function go(v,np){
+  if(RO&&v==='add')return;
   if(!np){if(v==='add'&&curView()!=='add')history.pushState({v:'add'},'');else if(v==='plan'&&curView()==='add'&&history.state&&history.state.v==='add'){history.back();return}}
   $('v-plan').style.display=v==='plan'?'':'none';$('v-add').style.display=v==='add'?'':'none';
   $('t-plan').classList.toggle('on',v==='plan');$('t-add').classList.toggle('on',v==='add');
   if(v==='add')lib();window.scrollTo(0,0);
 }
 
-// ===== 行程頁：自動依區域＋方向排列 =====
+// ===== 行程頁：自動排序結果 =====
 function render(){
-  const L=sorted(),total=it.reduce((s,i)=>s+(i.x?i.p:0),0);undoUi();
-  $('cnt').textContent=it.length;$('dpa').textContent='¥'+total.toLocaleString();
-  $('t-plan').textContent='📅 我的行程'+(it.length?` (${it.length})`:'');
-  if(!L.length){$('list').innerHTML='<div class="empty">還沒有行程<br><br><button class="btn" onclick="go(\'add\')">➕ 去加入項目</button></div>';return}
-  let cur=null,n=0;const pu=PINU[park],pi=it.find(x=>x.u===pu);
-  $('list').innerHTML=L.map((i,k)=>{
-    let h='';
-    if(i.a!==cur){cur=i.a;let c=0;while(k+c<L.length&&L[k+c].a===i.a)c++;h=`<div class="sub">${esc(i.a)}（${c}）</div>`}
-    n++;
-    return h+`<div class="w${i.u===pu?' pinw':''}" data-w="${i.u}">${i.u===pu?'<div class="pintop">📌 起點</div>':''}<div class="it ${i.c}" data-u="${i.u}">
-      <div class="bd"><div class="nm"><span><b class="nb"${(PINS[park]||{})[sid(i)]?` onclick="event.stopPropagation();loc('${sid(i)}')" style="cursor:pointer"`:''}>${n}</b>${esc(i.n).replace(/([\u3000-\u9fff\uff00-\uffef])/g,'$1\u200b')}</span>${wtBadge(i)}${i.tm?`<span class="dp" style="background:var(--pk)">⏰ ${i.tm}</span>`:''}${i.x?`<span class="dp${i.dt?' dpt':''}" style="cursor:pointer" onclick="event.stopPropagation();dpOpen('${i.u}')">${i.dt?`⚡DPA 🕒 ${i.dt}`:`⚡DPA ¥${i.p.toLocaleString()}`}</span>`:''}</div>
-      ${i.note?`<div class="nt">📝 ${esc(i.note)}</div>`:''}</div><div class="rc">${(PINS[park]||{})[sid(i)]?`<button class="loc" onclick="loc('${sid(i)}')">📍</button>`:''}</div></div></div>`;
-  }).join('');
+  ensurePlan();undoUi();
+  const left=it.filter(i=>!i.done).length,total=it.reduce((s,i)=>s+(i.x?i.p:0),0);
+  $('cnt').textContent=left;$('dpa').textContent='¥'+total.toLocaleString();
+  $('t-plan').textContent='📅 我的行程'+(it.length?` (${left})`:'');
+  if(!it.length){$('list').innerHTML=RO?'<div class="empty">行程還是空的</div>':'<div class="empty">還沒有行程<br><br><button class="btn" onclick="go(\'add\')">➕ 去加入項目</button></div>';return}
+  const P=PLAN[park]||{},seq=P.seq||[],byU=u=>it.find(x=>x.u===u);
+  let h=P.at?`<div class="pl-top">🕒 ${new Date(P.at).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',hour12:false})} 排好${P.where?'・'+esc(P.where):''}</div>`:'';
+  (P.tips||[]).forEach(x=>{if(x&&x.t)h+=`<div class="tip${x.w?' warn':''}">${esc(x.t)}</div>`});
+  let n=0;const add=(i,x)=>{n++;if(n===5)h+='<div class="sub">之後的順序僅供參考，按「更新並重排」會重新計算</div>';h+=pcard(i,n,x)};
+  seq.forEach(x=>{
+    if(x.b){if(n<99)h+=`<div class="w${n>=4?' ref':''}"><div class="it custom" style="cursor:default;padding-right:12px"><div class="bd"><div class="nm"><span>☕ 休息一下（15 分）</span></div><div class="eta">≈${fmt(x.eta)}</div></div></div></div>`;return}
+    const i=byU(x.u);if(i&&!i.done)add(i,x);
+  });
+  const inS=new Set(seq.map(x=>x.u)),LT=(P.late||[]).filter(l=>{const i=byU(l.u);return i&&!i.done}),inL=new Set(LT.map(l=>l.u));
+  it.filter(i=>!i.done&&!inS.has(i.u)&&!inL.has(i.u)).forEach(i=>add(i,null));
+  if(LT.length)h+=`<div class="sub" style="color:#e11d48">今天可能來不及（${LT.length}）</div>`+LT.map(l=>{const i=byU(l.u);return `<div class="late">${ipr(i)==='m'?'⭐':'🫧'} ${esc(i.n)}・${esc(l.why)}</div>`}).join('');
+  const dn=it.filter(i=>i.done).sort((a,b)=>a.done-b.done);
+  if(dn.length)h+=`<div class="sub">已玩過（${dn.length}）${RO?'':'・點一下可取消'}</div><div class="donel">${dn.map(i=>`<button ${RO?'disabled':`onclick="doneTog('${i.u}')"`}>✓ ${esc(i.n)}</button>`).join('')}</div>`;
+  $('list').innerHTML=h;
+}
+function pcard(i,n,x){
+  const L=(PINS[park]||{})[sid(i)];
+  const fx=i.x?`<span class="dp${i.dt?' dpt':''}" style="cursor:pointer" onclick="event.stopPropagation();dpOpen('${i.u}')">${i.dt?`⚡DPA 🕒 ${i.dt}`:`⚡DPA ¥${i.p.toLocaleString()}`}</span>`:'';
+  const tm=i.tm?`<span class="dp" style="background:var(--pk)">⏰ ${i.tm}</span>`:'';
+  const info=x?[`≈${fmt(x.eta)} ${x.fx?'開始':'到'}`,`走 ${x.wk} 分`,x.wq?`排 ${x.wq} 分${x.e?'（估）':''}`:'',x.lt?'<b style="color:#e11d48">可能遲到</b>':''].filter(Boolean).join('・'):'尚未排入，按「更新並重排」';
+  return `<div class="w${n===1?' nx1':''}${n>4?' ref':''}" data-w="${i.u}">${n===1?'<div class="pintop">👉 下一站</div>':''}<div class="it ${i.c}" data-u="${i.u}">
+      <div class="bd"><div class="nm"><span><b class="nb"${L?` onclick="event.stopPropagation();loc('${sid(i)}')" style="cursor:pointer"`:''}>${n}</b><button class="prb" ${RO?'disabled':`onclick="event.stopPropagation();prTog('${i.u}')"`} title="切換必玩／有空再玩">${ipr(i)==='m'?'⭐':'🫧'}</button>${esc(i.n).replace(/([\u3000-\u9fff\uff00-\uffef])/g,'$1\u200b')}</span>${wtBadge(i)}${tm}${fx}${i.g?'<span class="dp" style="background:var(--in);color:var(--tx)">👥部分</span>':''}</div>
+      <div class="eta">${info}</div>${i.note?`<div class="nt">📝 ${esc(i.note)}</div>`:''}</div><div class="rc">${L?`<button class="loc" onclick="event.stopPropagation();loc('${sid(i)}')">📍</button>`:''}<button class="dn own" onclick="event.stopPropagation();doneTog('${i.u}')" title="玩過了">✓</button></div></div></div>`;
 }
 function up(u,f,v){const i=it.find(x=>x.u===u);if(!i)return;i[f]=v;save();render()}
 function del(u){it=it.filter(i=>i.u!==u);save();render();lib();toast('已移除')}
@@ -400,22 +427,25 @@ function clearAll(){
 
 // ===== 長按項目：編輯備註／DPA／刪除 =====
 function openSheet(u){
+  if(RO)return;
   const i=it.find(x=>x.u===u);if(!i||shU===u)return;shU=u;shT=Date.now();
-  $('sh-n').value=i.n;$('sh-m').value=i.note||'';$('sh-tw').style.display=i.c==='show'?'':'none';$('sh-tm').value=i.tm||'';
+  $('sh-n').value=i.n;$('sh-m').value=i.note||'';$('sh-tw').style.display=(i.c==='show'||i.c==='food')?'':'none';$('sh-tm').value=i.tm||'';
   $('sh-ww').style.display=i.c==='ride'?'':'none';{const w=(WT[park]||{})[sid(i)];$('sh-w').value=w&&!w.c?w.m:''}$('sh-xw').style.display=i.p?'':'none';$('sh-x').checked=!!i.x;$('sh-p').textContent='¥'+(i.p||0).toLocaleString();
-  $('sh-pin').textContent=PINU[park]===u?'📌 取消置頂':'📌 置頂（其他行程從這裡接續排列）';
+  $('sh-pin').textContent=prTxt(u);$('sh-g').checked=!!i.g;
   $('sh').classList.add('on');
 }
 let dpU=null;
 function dpOpen(u){
+  if(RO)return;
   const i=it.find(x=>x.u===u);if(!i)return;dpU=u;$('dpm-n').textContent=i.n;
   const H=$('dpm-h'),M=$('dpm-m'),p=n=>String(n).padStart(2,'0');
-  if(!H.options.length){for(let h=0;h<24;h++)H.add(new Option(p(h),p(h)));for(let m=0;m<60;m++)M.add(new Option(p(m),p(m)))}
-  const d=new Date(),[h,m]=(i.dt||`${p(d.getHours())}:${p(d.getMinutes())}`).split(':');H.value=p(+h);M.value=p(+m);
+  if(!H.options.length){H.add(new Option('--',''));M.add(new Option('--',''));for(let h=0;h<24;h++)H.add(new Option(p(h),p(h)));for(let m=0;m<60;m++)M.add(new Option(p(m),p(m)))}
+  if(i.dt){const[h,m]=i.dt.split(':');H.value=p(+h);M.value=p(+m)}else{H.value='';M.value=''}
   $('dpm').classList.add('on');
 }
+function dpOk(){const h=$('dpm-h').value,m=$('dpm-m').value;if(!h&&!m){dpSet('');return}if(!h||!m){toast('請把時和分都選好');return}dpSet(h+':'+m)}
 function dpClose(){$('dpm').classList.remove('on');dpU=null}
-function dpSet(v){if(dpU)up(dpU,'dt',v);toast(v?'已設定 DPA 時間 '+v:'已清除 DPA 時間');dpClose()}
+function dpSet(v){if(dpU&&v){const i=it.find(x=>x.u===dpU);if(i&&!i.dt){SET[park].dpaAt=Date.now();saveSet()}}if(dpU)up(dpU,'dt',v);toast(v?'已設定 DPA 時間 '+v:'已清除 DPA 時間');dpClose()}
 function shBg(e){if(e.target===$('sh')&&Date.now()-shT>500)closeSheet()}
 function shSet(f,v){if(shU)up(shU,f,v)}
 function shW(v){const i=it.find(x=>x.u===shU);if(!i)return;WT[park]=WT[park]||{};const k=sid(i);if(v===''||isNaN(+v))delete WT[park][k];else {const m=Math.max(0,Math.round(+v)),n=Date.now();WT[park][k]={m,t:n,at:n+m*60000,sv:(WT[park][k]||{}).sv}}saveWT();render()}
@@ -524,14 +554,14 @@ function saveSample(){
 }
 function exportTxt(){
   if(!it.length){toast('還沒有行程可匯出');return}
-  let tot=0,cur=null,n=0;
-  const L=[park==='sea'?'🌊 東京迪士尼海洋一日遊行程':'🏰 東京迪士尼樂園一日遊行程',`動線方向：${DIRS[park]==='cw'?'順時針':'逆時針'}${(it.find(x=>x.u===PINU[park])||{}).n?'（從「'+it.find(x=>x.u===PINU[park]).n+'」開始）':''}`,'================='];
-  sorted().forEach(i=>{
-    if(i.a!==cur){cur=i.a;L.push('',`【${i.a}】`)}
-    if(i.x)tot+=i.p;
-    L.push(`${++n}. ${i.n}${i.tm?' ⏰'+i.tm:''}${i.x?' ⚡DPA ¥'+i.p:''}${i.x&&i.dt?' 🕒'+i.dt:''}`);
-    if(i.note)L.push('   📝 '+i.note);
-  });
+  const P=PLAN[park]||{};let n=0,tot=0;
+  const L=[park==='sea'?'🌊 東京迪士尼海洋一日遊行程':'🏰 東京迪士尼樂園一日遊行程','（⭐必玩 🫧有空再玩，時間為預估）','================='];
+  (P.seq||[]).forEach(x=>{if(x.b){L.push(`☕ ${fmt(x.eta)} 休息 15 分`);return}const i=it.find(y=>y.u===x.u);if(!i||i.done)return;L.push(`${++n}. ${fmt(x.eta)} ${ipr(i)==='m'?'⭐':'🫧'}${i.n}${i.tm?' ⏰'+i.tm:''}${i.x?' ⚡DPA'+(i.dt?' 🕒'+i.dt:' ¥'+i.p):''}`);if(i.note)L.push('   📝 '+i.note)});
+  const inS=new Set((P.seq||[]).map(x=>x.u)),lt=(P.late||[]).map(l=>it.find(y=>y.u===l.u)).filter(i=>i&&!i.done),inL=new Set(lt.map(i=>i.u));
+  it.filter(i=>!i.done&&!inS.has(i.u)&&!inL.has(i.u)).forEach(i=>L.push(`${++n}. ${i.n}`));
+  if(lt.length)L.push('','可能來不及：'+lt.map(i=>i.n).join('、'));
+  const dn=it.filter(i=>i.done);if(dn.length)L.push('','已玩過：'+dn.map(i=>i.n).join('、'));
+  it.forEach(i=>{if(i.x)tot+=i.p});
   L.push('','=================',`共 ${it.length} 項｜DPA 預估（單人）¥${tot.toLocaleString()}`);
   $('ta').value=L.join('\n');$('mod').classList.add('on');
 }
@@ -541,11 +571,191 @@ function copyTxt(){
   try{navigator.clipboard.writeText(t).then(ok,fb)}catch(e){fb()}
 }
 
+// ===== 同步（Firebase）狀態 =====
+const FBC={apiKey:"AIzaSyAF8qgG4ZImgFCtlqzCXgaoVQKA1Vzd9Po",authDomain:"disney-e45e8.firebaseapp.com",databaseURL:"https://disney-e45e8-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"disney-e45e8",storageBucket:"disney-e45e8.firebasestorage.app",messagingSenderId:"650778172857",appId:"1:650778172857:web:f6b4148d18ad88129c6a68"};
+const URLROOM=(new URLSearchParams(location.search).get('room')||'').replace(/[^a-z0-9]/gi,'');
+let MYROOM='';try{MYROOM=localStorage.getItem('tdl_room')||''}catch(e){}
+let RO=!!URLROOM&&URLROOM!==MYROOM,FBU=null,FBP=null,ROD={},pushT=null,SYNC_OK=0,AUTOSW=0;
+
+// ===== 自動排序：設定 =====
+const SETD={open:540,close:1260,lunch:720,dinner:1080,brk:0,fw:5,fq:20,dpaAt:0};
+const SET={land:{...SETD},sea:{...SETD}},PLAN={land:null,sea:null};
+const normPlan=p=>p&&p.seq?{...p,seq:(p.seq||[]).filter(Boolean),late:(p.late||[]).filter(Boolean),tips:(p.tips||[]).filter(Boolean)}:null;
+try{const s=JSON.parse(localStorage.getItem('tdl_set')||'{}');['land','sea'].forEach(p=>Object.assign(SET[p],s[p]||{}));const pl=JSON.parse(localStorage.getItem('tdl_plan')||'{}');['land','sea'].forEach(p=>{PLAN[p]=normPlan(pl[p])})}catch(e){}
+function saveSet(){if(RO)return;try{localStorage.setItem('tdl_set',JSON.stringify(SET))}catch(e){}syncPush()}
+function savePlan(){if(RO)return;try{localStorage.setItem('tdl_plan',JSON.stringify(PLAN))}catch(e){}syncPush()}
+
+// ===== 自動排序：工具 =====
+const fmt=m=>{m=Math.round(m);return String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(((m%60)+60)%60).padStart(2,'0')};
+const pm=s=>{if(!s)return null;const[a,b]=String(s).split(':');return +a*60+(+b||0)};
+function tkNow(){try{const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Tokyo',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date());const g=t=>+p.find(x=>x.type===t).value;return g('hour')*60+g('minute')}catch(e){const d=new Date();return d.getHours()*60+d.getMinutes()}}
+const tkClock=ts=>new Date(ts).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Tokyo'});
+const ENT={land:[1700,1480],sea:[1260,1640]};
+const ipos=i=>(PINS[park]||{})[sid(i)];
+const ipr=i=>i&&i.pr==='f'?'f':'m';
+const idur=i=>{const d=D.find(x=>x.id===sid(i));return d?d.d:(i.c==='food'?40:20)};
+// 地圖像素距離 → 公尺（用定位校正的轉換反推）
+function px2m(a,b){const g=GEO[park],dx=b[0]-a[0],dy=b[1]-a[1],det=g.cx[0]*g.cy[1]-g.cx[1]*g.cy[0];const du=(g.cy[1]*dx-g.cx[1]*dy)/det,dv=(-g.cy[0]*dx+g.cx[0]*dy)/det;return Math.hypot(du*9.05,dv*11.1)}
+const PARADE=()=>D.filter(d=>d.k===park&&d.c==='show'&&d.a==='全園區'&&d.d>=30).flatMap(d=>d.ts.map(t=>[pm(t)-15,pm(t)+d.d]));
+// 走路分鐘：直線距離 ×1.3 繞路、每分鐘 60 公尺；遊行時段跨區再 ×1.5
+function walkMin(a,b,t){if(!a||!b)return 8;const m=px2m(a,b);let w=m*1.3/60;if(m>350&&PARADE().some(([s,e])=>t>=s&&t<=e))w*=1.5;return Math.max(1,Math.round(w+1))}
+// 排隊分鐘：3 小時內的實際/手填資料優先，沒有就依熱門程度估
+function iwait(i){
+  if(i.c!=='ride')return{m:i.c==='food'&&!i.tm?10:0,e:0};
+  if(i.x&&i.dt)return{m:5,e:0};
+  const w=(WT[park]||{})[sid(i)];
+  if(w&&Date.now()-w.t<3*3600e3)return w.c?{c:1,m:0,e:0}:{m:+w.m||0,e:0};
+  return{m:ityp(i),e:1};
+}
+// 平常大概排多久（依 DPA 價格當熱門程度）；拿來判斷「現在比平常短」
+function ityp(i){if(i.c!=='ride')return 0;const p=(D.find(x=>x.id===sid(i))||{}).p||0;return p>=2000?60:p>=1500?45:p>=1000?30:15}
+const planSig=()=>{const S=SET[park];return JSON.stringify([it.map(i=>[i.u,i.done?1:0,i.pr||'',i.x?1:0,i.dt||'',i.tm||'']),S.open,S.close,S.lunch,S.dinner,S.brk,S.fw,S.fq,Object.keys(WT[park]||{}).sort().map(k=>{const w=WT[park][k];return k+(w.c?'c':w.m)})])};
+function ensurePlan(){if(RO)return;const P=PLAN[park];if(!P||P.sig!==planSig())replan(false)}
+
+// ===== 自動排序：主程式 =====
+function replan(full){
+  const S=SET[park],now=tkNow();let t=now,note='';
+  if(t<S.open||t>=S.close-30){t=S.open;note='現在不是營業時間，先以 '+fmt(S.open)+' 入園試算'}
+  let pos,where;
+  if(ME&&ME.p&&ME.k===park){pos=ME.p;where=ME.sim?'從模擬位置出發':'從你目前的位置出發'}
+  else{const dn=it.filter(i=>i.done&&ipos(i)).sort((a,b)=>b.done-a.done)[0];if(dn){pos=ipos(dn);where='從剛玩完的「'+dn.n+'」出發'}else{pos=ENT[park];where='從入口出發'}}
+  const rem=it.filter(i=>!i.done),meal=new Map(),mt=[S.lunch,S.dinner].filter(x=>x>0);
+  rem.filter(i=>i.c==='food'&&!i.tm).forEach((i,k)=>{if(mt[k]!=null)meal.set(i.u,mt[k])});
+  const fixed=[],late=[];let free=[];
+  rem.forEach(i=>{const f=i.x&&i.dt?pm(i.dt):i.tm?(i.c==='show'?pm(i.tm)-10:pm(i.tm)):meal.has(i.u)?meal.get(i.u):null;if(f!=null)fixed.push({i,ft:f});else free.push(i)});
+  fixed.sort((a,b)=>a.ft-b.ft);
+  free=free.filter(i=>{if(i.c==='show'&&!i.tm&&(D.find(x=>x.id===sid(i))||{}).ts){late.push({u:i.u,why:'還沒選場次，長按這一項設定時間'});return false}if(iwait(i).c){late.push({u:i.u,why:'休止中，恢復後會再排進來'});return false}return true});
+  const seq=[],P0=PLAN[park],lockU=!full&&P0&&P0.seq?(P0.seq.find(x=>x.u)||{}).u:null;
+  let lastB=t,first=true,guard=0;
+  while(guard++<400){
+    const F=fixed[0];
+    if(!free.length&&!F)break;
+    if(S.brk>0&&t-lastB>=S.brk*60){seq.push({b:1,eta:t,d:15});t+=15;lastB=t}
+    let pick=null;
+    if(free.length){
+      const C=free.map(i=>{const w=iwait(i),p=ipos(i);return{i,p,wk:walkMin(pos,p,t),wq:w.m,e:w.e,d:idur(i)}}).sort((a,b)=>a.wk-b.wk);
+      const fixLeft=fixed.reduce((s,f)=>s+idur(f.i)+5,0),mustLeft=C.filter(c=>ipr(c.i)==='m').reduce((s,c)=>s+c.wq+c.d+6,0);
+      const tight=t+mustLeft+fixLeft>S.close-15;
+      const ok=c=>{const end=t+c.wk+c.wq+c.d;if(end>S.close)return false;if(F&&end+walkMin(c.p||pos,ipos(F.i),end)>F.ft)return false;return true};
+      let A=null;
+      if(first&&lockU){const c=C.find(c=>c.i.u===lockU);if(c&&ok(c))A=[c]}
+      if(!A){
+        A=C.slice(0,5).filter(c=>ok(c)&&(ipr(c.i)==='m'||(!tight&&c.wk<=S.fw&&c.wq<=S.fq)));
+        if(!A.length)A=C.filter(c=>ipr(c.i)==='m'&&ok(c));
+        if(!A.length&&!tight)A=C.filter(ok);
+      }
+      if(A.length){
+        const rope=t<S.open+40,sc=c=>c.wk+c.d+(c.e?0:0.8*(c.wq-ityp(c.i)))-(ipr(c.i)==='m'?3:0);
+        pick=A.slice().sort((a,b)=>rope?((ipr(b.i)==='m')-(ipr(a.i)==='m'))||(b.wq-a.wq)||(a.wk-b.wk):sc(a)-sc(b))[0];
+      }
+    }
+    first=false;
+    if(pick){seq.push({u:pick.i.u,eta:t+pick.wk,wk:pick.wk,wq:pick.wq,e:pick.e,d:pick.d});t+=pick.wk+pick.wq+pick.d;if(pick.p)pos=pick.p;free=free.filter(i=>i!==pick.i);continue}
+    if(F){
+      const p=ipos(F.i),wk=walkMin(pos,p,t),arr=t+wk,st=Math.max(arr,F.ft),wq=F.i.c==='ride'?5:0,d=idur(F.i);
+      seq.push({u:F.i.u,eta:st,wk,wq,d,fx:F.i.x&&F.i.dt?'dpa':F.i.c==='show'&&F.i.tm?'show':'meal',lt:arr>F.ft+10?1:0});
+      t=st+wq+d;if(p)pos=p;fixed.shift();continue;
+    }
+    free.forEach(i=>late.push({u:i.u,why:ipr(i)==='m'?'排到閉園前放不下':'時間不夠，先讓給必玩'}));break;
+  }
+  // 提醒
+  const tips=[];if(note)tips.push({w:0,t:note});
+  const fj=seq.findIndex(x=>x.fx);
+  if(fj>=0){const x=seq[fj],i=it.find(y=>y.u===x.u),lab=x.fx==='dpa'?'DPA':x.fx==='show'?'表演':'用餐',at=x.fx==='dpa'?i.dt:x.fx==='show'?i.tm:fmt(x.eta),k=seq.slice(0,fj).filter(y=>y.u).length;
+    tips.push({w:x.lt?1:0,t:(x.lt?'⚠️ 可能趕不上：':'🔔 ')+at+' '+i.n+'（'+lab+'），'+(k?'玩完第 '+k+' 項就往那裡走':'現在就往那裡走')+'（走路約 '+x.wk+' 分）'})}
+  const dc=rem.filter(i=>i.c==='ride'&&i.p&&i.x&&!i.dt);
+  if(dc.length){const best=dc.map(i=>({i,w:iwait(i).m,m:ipr(i)==='m'})).sort((a,b)=>(b.m-a.m)||(b.w-a.w))[0],nx=S.dpaAt?S.dpaAt+3600e3:0,can=!nx||Date.now()>=nx||it.some(i=>i.dt&&pm(i.dt)<=now);
+    tips.push({w:0,t:can?'🎟 可以買下一張 DPA：建議「'+best.i.n+'」（排隊約 '+best.w+' 分）':'🎟 下一張 DPA 約 '+tkClock(nx)+' 後可買，先準備「'+best.i.n+'」'})}
+  const pw=PARADE().find(([s,e])=>seq.some(x=>x.eta>=s&&x.eta<=e));
+  if(pw)tips.push({w:0,t:'🎉 '+fmt(pw[0]+15)+' 有遊行，前後跨區走路時間已加長'});
+  PLAN[park]={at:Date.now(),where,seq,late,tips,sig:planSig()};savePlan();
+}
+
+// ===== 行程操作 =====
+function prTxt(u){const i=it.find(x=>x.u===u);return ipr(i)==='m'?'⭐ 必玩（點一下改成「有空再玩」）':'🫧 有空再玩（點一下改成「必玩」）'}
+function prTog(u){if(RO)return;const i=it.find(x=>x.u===u);if(!i)return;i.pr=ipr(i)==='m'?'f':'m';save();render();toast(i.pr==='m'?'⭐ 設為必玩':'🫧 設為有空再玩')}
+function doneTog(u){if(RO)return;const i=it.find(x=>x.u===u);if(!i)return;i.done=i.done?0:Date.now();save();render();toast(i.done?'✓ 玩過了，已接著排好':'已取消「玩過」')}
+async function refresh(){
+  if(RO)return;toast('定位、更新等候時間中…');
+  if(!(ME&&ME.sim)&&navigator.geolocation)await new Promise(r=>{try{navigator.geolocation.getCurrentPosition(p=>{const la=p.coords.latitude,ln=p.coords.longitude,k=gpark(la,ln);ME=k?{k,p:g2m(k,la,ln)}:{k:null};r()},()=>r(),{enableHighAccuracy:true,timeout:8000,maximumAge:30000})}catch(e){r()}});
+  try{await fetchWT()}catch(e){}
+  replan(true);render();window.scrollTo(0,0);
+  if(ME&&ME.k&&ME.k!==park)toast('你在'+(ME.k==='sea'?'海洋':'陸地')+'，要切換園區才會用你的位置排');
+  else toast(ME&&ME.p&&ME.k===park?'已依你的位置重新排好':'已重新排好（沒有定位，'+((PLAN[park]||{}).where||'')+'）');
+}
+
+// ===== 設定頁 =====
+function stOpen(){if(RO)return;const S=SET[park];$('st-pk').textContent=park==='sea'?'海洋':'陸地';$('st-open').value=fmt(S.open);$('st-close').value=fmt(S.close);$('st-lunch').value=S.lunch?fmt(S.lunch):'';$('st-dinner').value=S.dinner?fmt(S.dinner):'';$('st-brk').value=String(S.brk||0);$('st-fw').value=S.fw;$('st-fq').value=S.fq;syncUi();$('st').classList.add('on')}
+function stClose(){$('st').classList.remove('on')}
+function stSave(){const S=SET[park];S.open=pm($('st-open').value)??S.open;S.close=pm($('st-close').value)??S.close;S.lunch=pm($('st-lunch').value)||0;S.dinner=pm($('st-dinner').value)||0;S.brk=+$('st-brk').value||0;S.fw=Math.max(1,+$('st-fw').value||5);S.fq=Math.max(0,+$('st-fq').value||0);saveSet();render()}
+
+// ===== 同步：只有登入的你能改，其他人跟隨 =====
+function fbLoad(){
+  if(FBP)return FBP;
+  const L=f=>new Promise((ok,no)=>{const e=document.createElement('script');e.src='https://www.gstatic.com/firebasejs/10.12.2/'+f;e.onload=ok;e.onerror=()=>no(new Error('無法載入同步元件'));document.head.appendChild(e)});
+  FBP=L('firebase-app-compat.js').then(()=>Promise.all([L('firebase-auth-compat.js'),L('firebase-database-compat.js')])).then(()=>{if(!firebase.apps.length)firebase.initializeApp(FBC);return firebase});
+  FBP.catch(()=>{FBP=null});return FBP;
+}
+function syncInit(){
+  document.body.classList.toggle('ro',RO);syncUi();
+  if(RO){
+    try{const c=JSON.parse(localStorage.getItem('tdl_ro_'+URLROOM)||'null');if(c)applySync(c)}catch(e){}
+    fbLoad().then(fb=>fb.database().ref('rooms/'+URLROOM).on('value',x=>{const v=x.val();if(v){applySync(v);try{localStorage.setItem('tdl_ro_'+URLROOM,JSON.stringify(v))}catch(e){}}SYNC_OK=1;syncUi()},()=>{SYNC_OK=0;syncUi()})).catch(()=>toast('同步載入失敗，先顯示上次的資料'));
+    return;
+  }
+  if(MYROOM)fbLoad().then(fb=>fb.auth().onAuthStateChanged(u=>{const was=FBU;FBU=u;syncUi();if(u&&!was)syncPush(true)})).catch(()=>{});
+}
+async function syncLogin(){
+  try{
+    if(RO){MYROOM=URLROOM}else if(!MYROOM)MYROOM=Math.random().toString(36).slice(2,8)+Math.random().toString(36).slice(2,8);
+    try{localStorage.setItem('tdl_room',MYROOM)}catch(e){}
+    const fb=await fbLoad(),pv=new fb.auth.GoogleAuthProvider();
+    try{await fb.auth().signInWithPopup(pv)}catch(e){if(/popup/i.test(e.code||'')){await fb.auth().signInWithRedirect(pv);return}throw e}
+    if(RO){location.href=location.pathname;return}
+    if(!syncLogin.on){syncLogin.on=1;fb.auth().onAuthStateChanged(u=>{const was=FBU;FBU=u;syncUi();if(u&&!was)syncPush(true)})}
+    toast('已登入，可以分享連結了');
+  }catch(e){toast('登入失敗：'+(e.message||e.code||e))}
+}
+function syncOut(){if(window.firebase&&firebase.auth)firebase.auth().signOut();FBU=null;SYNC_OK=0;syncUi();toast('已登出，同伴會停在最後一次的畫面')}
+function readIt(p){try{return JSON.parse(localStorage.getItem(p==='sea'?'tds_v1':'tdl_v2')||'[]')}catch(e){return[]}}
+function pkData(p){return JSON.parse(JSON.stringify({it:p===park?it:(ITS[p]||readIt(p)),set:SET[p],plan:PLAN[p]||{},wt:WT[p]||{}}))}
+function syncPush(init){
+  if(RO||!FBU||!MYROOM||!window.firebase)return;
+  if(init){
+    const fk='tdl_synced_'+MYROOM;
+    firebase.database().ref('rooms/'+MYROOM).once('value').then(x=>{const v=x.val();let f=null;try{f=localStorage.getItem(fk)}catch(e){}if(v&&!f)ownerPull(v);try{localStorage.setItem(fk,'1')}catch(e){}doPush()}).catch(e=>toast('同步失敗：'+(e.code||e.message)));
+    return;
+  }
+  clearTimeout(pushT);pushT=setTimeout(doPush,500);
+}
+function doPush(){
+  if(!FBU||!window.firebase)return;
+  firebase.database().ref('rooms/'+MYROOM).set({land:pkData('land'),sea:pkData('sea'),cur:park,ts:Date.now()}).then(()=>{SYNC_OK=1;syncUi()}).catch(e=>{SYNC_OK=0;syncUi();toast(/PERMISSION/i.test((e.code||'')+(e.message||''))?'這個 Google 帳號沒有編輯權限':'同步失敗，有網路時再改一次就會補上')});
+}
+function ownerPull(v){
+  ['land','sea'].forEach(p=>{const d=v[p]||{},itp=(d.it||[]).filter(Boolean);try{localStorage.setItem(p==='sea'?'tds_v1':'tdl_v2',JSON.stringify(itp))}catch(e){}if(p===park)it=itp;else ITS[p]=itp;Object.assign(SET[p],d.set||{});PLAN[p]=normPlan(d.plan);WT[p]=d.wt||{}});
+  try{localStorage.setItem('tdl_set',JSON.stringify(SET));localStorage.setItem('tdl_plan',JSON.stringify(PLAN));localStorage.setItem('tdl_wt',JSON.stringify(WT))}catch(e){}
+  CUR[park]=snap();render();lib();toast('已載入雲端上的行程');
+}
+function applySync(v){
+  ['land','sea'].forEach(p=>{const d=v[p]||{};ROD[p]=d;const itp=(d.it||[]).filter(Boolean);if(p===park)it=itp;else ITS[p]=itp;Object.assign(SET[p],d.set||{});PLAN[p]=normPlan(d.plan);WT[p]=d.wt||{}});
+  if(!AUTOSW&&v.cur&&v.cur!==park){AUTOSW=1;sw(v.cur);return}
+  AUTOSW=1;render();
+}
+function syncUi(){
+  const e=$('sync');
+  if(e)e.innerHTML=RO?`<b style="background:var(--gl)">👀 跟隨模式${SYNC_OK?'・即時同步':''}</b> <button class="lk" style="padding:0 2px" onclick="syncLogin()">編輯者登入</button>`:(FBU&&MYROOM?`<b style="background:var(--gl)">🔗 ${SYNC_OK?'同步中':'連線中'}</b>`:'');
+  const s=$('st-sync');if(!s)return;
+  if(!FBU){s.innerHTML='用你的 Google 帳號登入後，會產生一個分享連結。同行的人打開就能即時看到你的行程，但他們不能改。<br><button class="btn" style="margin-top:8px" onclick="syncLogin()">用 Google 登入</button>';return}
+  const link=location.origin+location.pathname+'?room='+MYROOM;
+  s.innerHTML=`👑 已登入：${esc(FBU.email||'')}<br>把這個連結傳給同行的人：<input readonly value="${esc(link)}" style="width:100%;margin:6px 0" onclick="this.select()"><div style="display:flex;gap:8px"><button class="btn" style="flex:1" onclick="cpLink()">複製連結</button><button class="btn ln" onclick="syncOut()">登出</button></div>`;
+}
+function cpLink(){const l=location.origin+location.pathname+'?room='+MYROOM;try{navigator.clipboard.writeText(l).then(()=>toast('已複製連結'),()=>toast('請長按連結手動複製'))}catch(e){toast('請長按連結手動複製')}}
+
 // ===== 園區切換、方向 =====
 function ui(){
   const s=park==='sea';
   document.body.classList.toggle('sea',s);
-  $('dirb').textContent=DIRS[park]==='cw'?'↻ 順':'↺ 逆';
   $('pk-land').classList.toggle('on',!s);$('pk-sea').classList.toggle('on',s);
   $('ttl').textContent=s?'🌊 東京迪士尼海洋一日遊':'🏰 東京迪士尼樂園一日遊';
   document.title=s?'東京迪士尼海洋一日遊行程':'東京迪士尼樂園一日遊行程';
@@ -566,15 +776,16 @@ try{
   if(localStorage.getItem('tdl_park')==='sea'){park='sea';K='tds_v1'}
 }catch(e){}
 ['land','sea'].forEach(p=>{if(DIRS[p]!=='ccw')DIRS[p]='cw';if(!Array.isArray(OFF[p]))OFF[p]=[]});
-load();CUR[park]=snap();ui();render();
 
 
 // ===== 園區地圖（懸浮按鈕，可縮放拖曳）=====
 const MV={s:1,x:0,y:0,w:0,h:0,min:1};
 function mvShow(){if(!$('mv').classList.contains('on'))history.pushState({mv:1,v:curView()==='add'?'add':undefined},'');$('mv').classList.add('on')}
-function mvOpen(){MV.f=null;MV.sel=null;MV.from=curView();mvShow();mvSet(park)}
-function mvClose(){if(!$('mv').classList.contains('on'))return;if(history.state&&history.state.mv){history.back();return}$('mv').classList.remove('on')}
-window.addEventListener('popstate',()=>{const st=history.state||{};if(!st.mv)$('mv').classList.remove('on');if(!st.mv&&st.v!=='add')go('plan',true);else if(!st.mv&&st.v==='add')go('add',true)});
+function mvOpen(){MV.f=null;MV.sel=null;MV.ret=null;MV.wantNear=true;MV.near=(nearIt()||{}).u||null;MV.from=curView();mvShow();mvSet(park)}
+// 關閉地圖：一律回到「我的行程」，並跳到（1）按 ↩ 的項目（2）一開始查到離你最近的行程（3）從行程 📍 打開的那一項
+function mvAfter(){const u=MV.ret||MV.near||((MV.f&&it.find(i=>sid(i)===MV.f))||{}).u;MV.ret=null;setTimeout(()=>{if(u)flash(u)},250)}
+function mvClose(){if(!$('mv').classList.contains('on'))return;if(history.state&&history.state.mv){history.back();return}$('mv').classList.remove('on');go('plan');mvAfter()}
+window.addEventListener('popstate',()=>{const st=history.state||{},was=$('mv').classList.contains('on');if(!st.mv)$('mv').classList.remove('on');if(was&&!st.mv){if(st.v==='add')go('plan');else go('plan',true);mvAfter();return}if(!st.mv&&st.v!=='add')go('plan',true);else if(!st.mv&&st.v==='add')go('add',true)});
 function mvSet(k){
   MV.k=k;MV.z=null;
   ['land','sea'].forEach(p=>$('mv-'+p).classList.toggle('on',p===k));
@@ -587,7 +798,7 @@ function mvFit(){
   MV.w=im.naturalWidth;MV.h=im.naturalHeight;
   MV.min=Math.min(b.width/MV.w,b.height/MV.h);
   $('mv-wrap').style.width=MV.w+'px';$('mv-wrap').style.height=MV.h+'px';
-  MV.s=MV.min;MV.x=(b.width-MV.w*MV.s)/2;MV.y=(b.height-MV.h*MV.s)/2;mvApply();mvPins();if(MV.fit)mvFitPts();else if(MV.f)mvFocus();mvCard();
+  MV.s=MV.min;MV.x=(b.width-MV.w*MV.s)/2;MV.y=(b.height-MV.h*MV.s)/2;mvApply();mvPins();if(MV.fit)mvFitPts();else if(MV.f)mvFocus();else if(MV.meC)meCenter();mvCard();
 }
 function mvApply(){const w=$('mv-wrap');w.style.transform=`translate(${MV.x}px,${MV.y}px) scale(${MV.s})`;w.style.setProperty('--inv',1/MV.s);const z=!!(MV.min&&MV.s/MV.min>=ZT);if(z!==MV.z){MV.z=z;mvLayer()}}
 function mvClamp(){
@@ -628,13 +839,13 @@ const ZT=3.5,TYPES={r:'遊樂設施',h:'表演・迎賓',f:'餐飲',s:'商店',w
 const curView=()=>$('v-plan').style.display==='none'?'add':'plan';
 function loc(id){
   if(!(PINS[park]||{})[id]){toast('這個項目還沒有地圖位置');return}
-  MV.from=curView();MV.f=id;MV.sel={t:'f',id};MV.leg=false;MVS.c=null;MVS.p=true;CATS.forEach(k=>$('f-'+k).classList.remove('on'));$('f-p').classList.add('on');mvShow();mvSet(park);
+  MV.from=curView();MV.f=id;MV.sel={t:'f',id};MV.leg=false;MV.wantNear=false;MV.near=null;MV.ret=null;MV.meC=false;MVS.c=null;MVS.p=true;CATS.forEach(k=>$('f-'+k).classList.remove('on'));$('f-p').classList.add('on');mvShow();mvSet(park);
 }
 function areaIds(a){return sorted().filter(i=>i.a===a&&(PINS[park]||{})[sid(i)]).map(i=>sid(i))}
 function areaHasPin(a){return areaIds(a).length>0}
 function locArea(a){
   const ids=areaIds(a);if(!ids.length){toast('這個區域的項目還沒有地圖位置');return}
-  MV.from=curView();MV.f=null;MV.sel=null;MV.leg=false;MV.fit=ids.map(id=>PINS[park][id]);
+  MV.from=curView();MV.f=null;MV.sel=null;MV.leg=false;MV.wantNear=false;MV.near=null;MV.ret=null;MV.meC=false;MV.fit=ids.map(id=>PINS[park][id]);
   MVS.c=null;MVS.p=true;CATS.forEach(k=>$('f-'+k).classList.remove('on'));$('f-p').classList.add('on');mvShow();mvSet(park);
 }
 function mvFitPts(){
@@ -680,7 +891,7 @@ function mvFocus(){
 }
 const scr=p=>[MV.x+p[0]/PW*MV.w*MV.s,MV.y+p[1]/PH*MV.h*MV.s];
 function mvTap(x,y){
-  if(SIM){ME={k:MV.k,p:[(x-MV.x)/(MV.w*MV.s)*PW,(y-MV.y)/(MV.h*MV.s)*PH],sim:1};mvPins();toast('已設定模擬位置（可回行程按「從我這裡排」）');return}
+  if(SIM){ME={k:MV.k,p:[(x-MV.x)/(MV.w*MV.s)*PW,(y-MV.y)/(MV.h*MV.s)*PH],sim:1};mvPins();{const b=MV.k===park?nearIt():null;if(b)MV.near=b.u;toast(b?'模擬位置：離你最近的是「'+b.n+'」':'已設定模擬位置')}return}
   const k=MV.k,R=28;let best=null,bd=R;
   {const Lg=LEG[k]||{};let ln=0,ld=18;Object.keys(Lg).forEach(n=>{const[a,b]=scr(Lg[n]),d=Math.hypot(a-x,b-y);if(d<ld){ld=d;ln=+n}});
    if(ln){const j=(SPOTS[k]||[]).findIndex(s=>s[0]!=='w'&&parseInt(s[3])===ln);
@@ -716,7 +927,7 @@ function mvCard(){
   const id=selId(s);let title='',meta='';
   if(s.t==='s'){const sp=SPOTS[MV.k][s.j];title=sp[3];meta=TYPES[sp[0]]}
   else{const d=D.find(x=>x.id===id);title=d?d.n:'';meta=d?d.a:''}
-  const ex=MV.k===park&&id?it.find(i=>sid(i)===id):null;
+  const ex=MV.k===park&&id?it.find(i=>sid(i)===id&&!i.done):null;
   const tag=ex?`<span class="tag">行程第 ${sorted().indexOf(ex)+1} 項</span>`:'';
   c.innerHTML=`${ex?'<button class="rt" onclick="mvReturn()" title="回到行程中的這一項" aria-label="回到行程中的這一項">↩</button>':''}<div class="tx"><div class="t${legNum()?' lk':''}"${legNum()?' onclick="mvLeg()"':''}>${esc(title)}</div><div class="m">${esc(meta)} ${tag}</div>${legNum()?`<div class="hn">${MV.leg?'點名稱回到設施位置':'點名稱看地圖上的區域說明'}</div>`:''}</div><button class="x" onclick="MV.sel=null;MV.f=null;MV.leg=false;mvPins();mvCard()" aria-label="關閉">✕</button>`;
   c.classList.add('on');
@@ -725,8 +936,7 @@ function flash(u){const e=document.querySelector(`[data-w="${u}"]`);if(!e)return
 function mvToPlan(u){mvClose();go('plan');setTimeout(()=>flash(u),100)}
 function mvReturn(){
   const s=MV.sel,id=selId(s),ex=MV.k===park&&id?it.find(i=>sid(i)===id):null;
-  if(!ex||(s.t==='f'&&MV.from==='add')){mvClose();return}
-  mvToPlan(ex.u);
+  MV.ret=ex?ex.u:null;mvClose();
 }
 // ===== 定位：GPS → 地圖座標（以各設施經緯度校正的仿射轉換）=====
 const GEO={land:{cx:[-16.067,-9.556,1977.655],cy:[-5.699,15.203,576.31],b:[35.6275,35.6362,139.8762,139.8863]},sea:{cx:[-5.868,19.445,2364.024],cy:[12.944,7.098,715.311],b:[35.622,35.6315,139.8757,139.8913]}};
@@ -738,12 +948,13 @@ function meStop(){if(WID!=null){try{navigator.geolocation.clearWatch(WID)}catch(
 function meTog(){
   if(WID!=null){meStop();if(ME&&!ME.sim)ME=null;meUi();mvPins();toast('已關閉定位');return}
   if(!navigator.geolocation){toast('這個瀏覽器不支援定位');return}
-  SIM=false;if(ME&&ME.sim)ME=null;meFirst=true;toast('定位中…');
+  SIM=false;if(ME&&ME.sim)ME=null;meFirst=true;MV.wantNear=true;MV.near=null;toast('定位中…');
   try{WID=navigator.geolocation.watchPosition(p=>{
     const la=p.coords.latitude,ln=p.coords.longitude,k=gpark(la,ln);
     ME=k?{k,p:g2m(k,la,ln),acc:p.coords.accuracy}:{k:null};
     if(meFirst){meFirst=false;toast(k?'已定位：你在'+(k==='sea'?'海洋':'陸地')+'園區':'定位成功 ✓ 但你目前不在園區內')}
-    if(pendStart){pendStart=false;if(k)startHere()}
+    if(k&&MV.wantNear&&!MV.near){const b=nearIt();if(b){MV.near=b.u;toast('離你最近的行程：「'+b.n+'」')}}
+    if(MV.meC&&$('mv').classList.contains('on')){if(k)meCenter();else MV.meC=false}
     meUi();if($('mv').classList.contains('on'))mvPins();
   },e=>{pendStart=false;meStop();meUi();toast(e.code===1?'無法取得定位權限：請允許定位，或改用手機瀏覽器開啟':'定位失敗（'+(e.code===3?'逾時':e.message||e.code)+'）')},{enableHighAccuracy:true,maximumAge:5000,timeout:20000})}catch(e){toast('無法啟動定位：'+e.message)}
   meUi();
@@ -754,18 +965,21 @@ function simTog(){
   else{if(ME&&ME.sim)ME=null;toast('已關閉模擬位置')}
   meUi();mvPins();
 }
-function startHere(){
-  if(!ME||!ME.p){
-    if(ME&&ME.k===null){toast('你目前不在園區內');return}
-    if(SIM){toast('請先打開地圖，點一下設定模擬位置');return}
-    pendStart=true;if(WID==null)meTog();return;
-  }
-  if(ME.k!==park){toast('你在'+(ME.k==='sea'?'海洋':'陸地')+'，請先切換園區');return}
+// 離目前位置最近的行程項目（只找，不改變行程順序）
+function nearIt(){
+  if(!ME||!ME.p||ME.k!==park)return null;
   const P=PINS[park]||{};let b=null,bd=Infinity;
   it.forEach(i=>{const q=P[sid(i)];if(!q)return;const d=(q[0]-ME.p[0])**2+(q[1]-ME.p[1])**2;if(d<bd){bd=d;b=i}});
-  if(!b){toast('行程裡沒有可定位的項目');return}
-  PINU[park]=b.u;savePin();render();toast('已從離你最近的「'+b.n+'」開始排');
+  return b;
 }
+// 地圖置中到我的位置
+function meCenter(){
+  MV.meC=false;if(!ME||!ME.p||!MV.w)return;
+  if(ME.k!==MV.k){MV.meC=true;mvSet(ME.k);return}
+  const b=$('mv-box').getBoundingClientRect();MV.s=MV.min*4;
+  MV.x=b.width/2-ME.p[0]/PW*MV.w*MV.s;MV.y=b.height/2-ME.p[1]/PH*MV.h*MV.s;mvClamp();MV.z=null;mvApply();mvPins();
+}
+
 // ===== 懸浮按鈕可拖曳（位置會記住）=====
 (()=>{
   const f=$('fab');let sx=0,sy=0,ox=0,oy=0,mv=false,id=null;
@@ -790,6 +1004,9 @@ function startHere(){
   f.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();mvOpen()}});
   window.addEventListener('resize',()=>{if(f.style.left){const r=f.getBoundingClientRect();place(r.left,r.top)}});
 })();
+
+// ===== 啟動 =====
+load();CUR[park]=snap();ui();render();syncInit();
 </script>
 </body>
 </html>

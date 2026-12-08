@@ -134,14 +134,14 @@ body.ro .own{display:none!important}
 </head>
 <body>
 <header><div class="in">
-  <h1 id="ttl">🏰 東京迪士尼樂園一日遊</h1>
   <div class="pks"><button id="pk-land" class="on" onclick="sw('land')">🏰 陸地</button><button id="pk-sea" onclick="sw('sea')">🌊 海洋</button></div>
-  <div class="stat"><span>已排 <b id="cnt">0</b> 項</span><span>DPA 預估（單人）<b id="dpa">¥0</b></span></div><div id="sync" style="font-size:12px;margin-top:4px"></div>
+  
   <div class="tabs"><button id="t-plan" class="on" onclick="go('plan')">📅 我的行程</button><button id="t-add" class="own" onclick="go('add')">➕ 加入項目</button></div>
 </div></header>
 
 <div class="wrap">
   <div id="v-plan">
+    <div id="sync" class="pl-top" style="margin:0 0 6px"></div>
     <div class="tbar"><button class="btn own" onclick="refresh()">🔄 更新並重排</button><span class="fsz"><span>字體</span><button class="lk" data-f="1.12" onclick="setFs(1.12)">小</button><button class="lk" data-f="1.3" onclick="setFs(1.3)">中</button><button class="lk" data-f="1.5" onclick="setFs(1.5)">大</button></span><button class="lk own" id="undob" onclick="undo()" title="復原上一步">↶ 復原</button><button class="lk own" onclick="stOpen()">⚙️ 設定</button></div>
     <div id="list"></div>
     <div style="text-align:center;margin-top:24px">
@@ -164,7 +164,6 @@ body.ro .own{display:none!important}
   <div style="display:flex;justify-content:space-between;align-items:center"><b>編輯項目</b><button class="lk" onclick="closeSheet()">完成</button></div>
   <input id="sh-n" type="text" placeholder="名稱" oninput="shSet('n',this.value)">
   <label id="sh-tw">預約／取餐時間<input id="sh-tm" type="time" onchange="shSet('tm',this.value)"></label>
-  <label id="sh-ww">目前等候（分鐘）<input id="sh-w" type="number" min="0" max="300" inputmode="numeric" placeholder="例如 45，留空表示未知" oninput="shW(this.value)"></label>
   <label id="sh-xw"><input id="sh-x" type="checkbox" onchange="shSet('x',this.checked)"> 買 DPA（<span id="sh-p"></span>）</label>
   <input id="sh-m" type="text" placeholder="備註（抽籤、點餐、注意事項…）" oninput="shSet('note',this.value)">
   <button class="btn ln" id="sh-pin" onclick="if(shU){prTog(shU);this.textContent=prTxt(shU)}"></button>
@@ -178,8 +177,8 @@ body.ro .own{display:none!important}
   <div style="display:flex;justify-content:space-between;align-items:center"><b>⚙️ 設定（<span id="st-pk"></span>）</b><button class="lk" onclick="stClose()">完成</button></div>
   <div class="g2"><label>入園<input id="st-open" type="time" onchange="stSave()"></label><label>閉園<input id="st-close" type="time" onchange="stSave()"></label><label>午餐（空白＝不固定）<input id="st-lunch" type="time" onchange="stSave()"></label><label>晚餐（空白＝不固定）<input id="st-dinner" type="time" onchange="stSave()"></label></div>
   <label>每玩幾小時休息 15 分<select id="st-brk" onchange="stSave()"><option value="0">不排休息</option><option value="1.5">1.5 小時</option><option value="2">2 小時</option><option value="3">3 小時</option></select></label>
-  <div class="g2"><label>填空：走路最多（分）<input id="st-fw" type="number" min="1" max="30" inputmode="numeric" onchange="stSave()"></label><label>填空：排隊最多（分）<input id="st-fq" type="number" min="0" max="120" inputmode="numeric" onchange="stSave()"></label></div>
-  <div class="mt">午餐／晚餐會套到行程裡沒設時間的餐廳（依加入順序）。走路時間用地圖直線距離估算。DPA 隔多久能再買以官方 App 為準。</div>
+  <div class="g2"><label>⭐ 必玩排隊上限（分）<input id="st-cm" type="number" min="5" max="180" inputmode="numeric" onchange="stSave()"></label><label>🫧 有空再玩排隊上限（分）<input id="st-fq" type="number" min="0" max="120" inputmode="numeric" onchange="stSave()"></label><label>🫧 有空再玩：走路最多（分）<input id="st-fw" type="number" min="1" max="30" inputmode="numeric" onchange="stSave()"></label></div>
+  <div class="mt">午餐／晚餐會套到行程裡沒設時間的餐廳（依加入順序）。走路時間用地圖直線距離估算。超過上限的設施會移到「今天可能來不及」，可按「照樣排」。DPA 隔多久能再買以官方 App 為準。</div>
   <hr style="border:0;border-top:1px solid var(--ln);width:100%;margin:2px 0">
   <b>👥 同行即時同步</b><div id="st-sync" class="mt"></div>
 </div></div>
@@ -324,7 +323,7 @@ function setPin(u){PINU[park]=PINU[park]===u?'':u;savePin();render();toast(PINU[
 
 let WT={land:{},sea:{}};try{const w=JSON.parse(localStorage.getItem('tdl_wt')||'null');if(w)WT=Object.assign(WT,w)}catch(e){}
 function saveWT(){if(RO)return;try{localStorage.setItem('tdl_wt',JSON.stringify(WT))}catch(e){}syncPush()}
-const QK={zsoar:['soaring'],zgondola:['gondola'],zsteam:['transit steamer'],zfort:['fortress'],ztower:['tower of terror'],ztoy:['toy story mania'],zbigcity:['big city vehicles'],zerail:['electric railway'],znemo:['nemo'],zindy:['indiana jones'],zrage:['raging spirits'],zfrozen:['frozen','anna and elsa'],zrap:['rapunzel'],zpan:['peter pan'],ztink:['tinker bell','tinkerbell'],zcarpet:['flying carpets','jasmine'],zsindbad:['sindbad'],zcaravan:['caravan carousel'],zlamp:['magic lamp'],zjelly:['jumpin','jellyfish'],zblow:['blowfish'],zflounder:['flounder'],zscuttle:['scuttle'],zwhirl:['whirlpool'],zariel:["ariel's playground"],zmtheater:['mermaid lagoon theater'],zcenter:['center of the earth'],z20k:['20,000','20000'],beauty:['beauty and the beast'],pooh:['pooh'],haunted:['haunted'],smallworld:['small world'],peterpan:['peter pan'],snowwhite:['snow white'],pinocchio:['pinocchio'],dumbo:['dumbo'],carousel:['carrousel','carousel'],tea:['alice'],baymax:['baymax'],monsters:['monsters'],startours:['star tours'],stitch:['stitch encounter','stitch'],bigthunder:['big thunder'],splash:['splash'],canoe:['canoe'],marktwain:['mark twain'],tomsawyer:['tom sawyer'],countrybear:['country bear'],shooting:['shootin'],pirates:['pirates'],jungle:['jungle cruise'],railroad:['railroad'],tiki:['tiki'],roger:['roger rabbit'],gadget:['gadget'],goofy:["goofy"],minnie:["minnie's house","minnie"],omnibus:['omnibus']};
+const QK={zsoar:['soaring'],zgondola:['gondola'],zsteam:['transit steamer'],zfort:['fortress'],ztower:['tower of terror'],ztoy:['toy story mania'],zbigcity:['big city vehicles'],zerail:['electric railway'],znemo:['nemo'],zindy:['indiana jones'],zrage:['raging spirits'],zfrozen:['frozen','anna and elsa'],zrap:['rapunzel'],zpan:['peter pan'],ztink:['tinker bell','tinkerbell'],zcarpet:['flying carpets','jasmine'],zsindbad:['sindbad'],zcaravan:['caravan carousel'],zlamp:['magic lamp'],zjelly:['jumpin','jellyfish'],zblow:['blowfish'],zflounder:['flounder'],zscuttle:['scuttle'],zwhirl:['whirlpool'],zariel:["ariel's playground"],zmtheater:['mermaid lagoon theater'],zcenter:['center of the earth'],z20k:['20,000','20000'],beauty:['beauty and the beast'],cinderella:['cinderella'],philhar:['philharmagic'],pooh:['pooh'],haunted:['haunted'],smallworld:['small world'],peterpan:['peter pan'],snowwhite:['snow white'],pinocchio:['pinocchio'],dumbo:['dumbo'],carousel:['carrousel','carousel'],tea:['alice'],baymax:['baymax'],monsters:['monsters'],startours:['star tours'],stitch:['stitch encounter','stitch'],bigthunder:['big thunder'],splash:['splash'],canoe:['canoe'],marktwain:['mark twain'],tomsawyer:['tom sawyer'],countrybear:['country bear'],shooting:['shootin'],pirates:['pirates'],jungle:['jungle cruise'],railroad:['railroad'],tiki:['tiki'],roger:['roger rabbit'],gadget:['gadget'],goofy:["goofy"],minnie:["minnie's house","minnie"],omnibus:['omnibus']};
 async function getJ(u){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),9000);try{const r=await fetch(u,{signal:ctl.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(to)}}
 async function getTP(pkn){
   const ds=await getJ('https://api.themeparks.wiki/v1/destinations');
@@ -355,7 +354,7 @@ async function fetchWT(){
 }
 function wtTog(u){const i=it.find(x=>x.u===u);if(!i)return;const w=(WT[park]||{})[sid(i)];if(!w||w.c)return;w.sv=!w.sv;saveWT();render()}
 function wtBadge(i){
-  if(i.c!=='ride'||(i.x&&i.dt))return '';const w=(WT[park]||{})[sid(i)];if(!w)return '';
+  if(i.c!=='ride'||(i.x&&i.dt))return '';const w=(WT[park]||{})[sid(i)];if(!w||!w.a||Date.now()-w.t>3*3600e3||!inHours())return '';
   const mins=Math.round((Date.now()-w.t)/60000),ago=mins<1?'剛剛':mins<60?mins+' 分鐘前':Math.round(mins/60)+' 小時前';
   if(w.c)return `<span class="wt c" title="${ago}">休止</span>`;
   const cl=w.a?'a':'m';
@@ -389,8 +388,7 @@ function go(v,np){
 // ===== 行程頁：自動排序結果 =====
 function render(){
   ensurePlan();undoUi();
-  const left=it.filter(i=>!i.done).length,total=it.reduce((s,i)=>s+(i.x?i.p:0),0);
-  $('cnt').textContent=left;$('dpa').textContent='¥'+total.toLocaleString();
+  const left=it.filter(i=>!i.done).length;
   $('t-plan').textContent='📅 我的行程'+(it.length?` (${left})`:'');
   if(!it.length){$('list').innerHTML=RO?'<div class="empty">行程還是空的</div>':'<div class="empty">還沒有行程<br><br><button class="btn" onclick="go(\'add\')">➕ 去加入項目</button></div>';return}
   const P=PLAN[park]||{},seq=P.seq||[],byU=u=>it.find(x=>x.u===u);
@@ -403,19 +401,21 @@ function render(){
   });
   const inS=new Set(seq.map(x=>x.u)),LT=(P.late||[]).filter(l=>{const i=byU(l.u);return i&&!i.done}),inL=new Set(LT.map(l=>l.u));
   it.filter(i=>!i.done&&!inS.has(i.u)&&!inL.has(i.u)).forEach(i=>add(i,null));
-  if(LT.length)h+=`<div class="sub" style="color:#e11d48">今天可能來不及（${LT.length}）</div>`+LT.map(l=>{const i=byU(l.u);return `<div class="late">${ipr(i)==='m'?'⭐':'🫧'} ${esc(i.n)}・${esc(l.why)}</div>`}).join('');
+  if(LT.length)h+=`<div class="sub" style="color:#e11d48">今天可能來不及（${LT.length}）</div>`+LT.map(l=>pcard(byU(l.u),0,null,l)).join('');
   const dn=it.filter(i=>i.done).sort((a,b)=>a.done-b.done);
   if(dn.length)h+=`<div class="sub">已玩過（${dn.length}）${RO?'':'・點一下可取消'}</div><div class="donel">${dn.map(i=>`<button ${RO?'disabled':`onclick="doneTog('${i.u}')"`}>✓ ${esc(i.n)}</button>`).join('')}</div>`;
   $('list').innerHTML=h;
 }
-function pcard(i,n,x){
+function pcard(i,n,x,l){
   const L=(PINS[park]||{})[sid(i)];
   const fx=i.x?`<span class="dp${i.dt?' dpt':''}" style="cursor:pointer" onclick="event.stopPropagation();dpOpen('${i.u}')">${i.dt?`⚡DPA 🕒 ${i.dt}`:`⚡DPA ¥${i.p.toLocaleString()}`}</span>`:'';
   const tm=i.tm?`<span class="dp" style="background:var(--pk)">⏰ ${i.tm}</span>`:'';
-  const info=x?[`≈${fmt(x.eta)} ${x.fx?'開始':'到'}`,`走 ${x.wk} 分`,x.wq?`排 ${x.wq} 分${x.e?'（估）':''}`:'',x.lt?'<b style="color:#e11d48">可能遲到</b>':''].filter(Boolean).join('・'):'尚未排入，按「更新並重排」';
-  return `<div class="w${n===1?' nx1':''}${n>4?' ref':''}" data-w="${i.u}">${n===1?'<div class="pintop">👉 下一站</div>':''}<div class="it ${i.c}" data-u="${i.u}">
-      <div class="bd"><div class="nm"><span><b class="nb"${L?` onclick="event.stopPropagation();loc('${sid(i)}')" style="cursor:pointer"`:''}>${n}</b><button class="prb" ${RO?'disabled':`onclick="event.stopPropagation();prTog('${i.u}')"`} title="切換必玩／有空再玩">${ipr(i)==='m'?'⭐':'🫧'}</button>${esc(i.n).replace(/([\u3000-\u9fff\uff00-\uffef])/g,'$1\u200b')}</span>${wtBadge(i)}${tm}${fx}${i.g?'<span class="dp" style="background:var(--in);color:var(--tx)">👥部分</span>':''}</div>
-      <div class="eta">${info}</div>${i.note?`<div class="nt">📝 ${esc(i.note)}</div>`:''}</div><div class="rc">${L?`<button class="loc" onclick="event.stopPropagation();loc('${sid(i)}')">📍</button>`:''}<button class="dn own" onclick="event.stopPropagation();doneTog('${i.u}')" title="玩過了">✓</button></div></div></div>`;
+  const fb=i.force?` <button class="lk own" style="padding:0 4px" onclick="event.stopPropagation();forceTog('${i.u}')">取消照樣排</button>`:'';
+  const info=l?esc(l.why)+(l.over?` <button class="lk own" style="padding:0 4px" onclick="event.stopPropagation();forceTog('${i.u}')">照樣排</button>`:''):x?[`≈${fmt(x.eta)} ${x.fx?'開始':'到'}`,`走 ${x.wk} 分`,i.c==='ride'&&!x.fx?(x.nd?'排隊：沒資料':`排 ${x.wq} 分`):'',x.lt?'<b style="color:#e11d48">可能遲到</b>':''].filter(Boolean).join('・')+fb:'尚未排入，按「更新並重排」';
+  const top=!l&&n===1;
+  return `<div class="w${top?' nx1':''}${l||n>4?' ref':''}" data-w="${i.u}">${top?'<div class="pintop">👉 下一站</div>':''}<div class="it ${i.c}" data-u="${i.u}">
+      <div class="bd"><div class="nm"><span><b class="nb"${L?` onclick="event.stopPropagation();loc('${sid(i)}')" style="cursor:pointer"`:''}>${l?'–':n}</b><button class="prb" ${RO?'disabled':`onclick="event.stopPropagation();prTog('${i.u}')"`} title="切換必玩／有空再玩">${ipr(i)==='m'?'⭐':'🫧'}</button>${esc(i.n).replace(/([\u3000-\u9fff\uff00-\uffef])/g,'$1\u200b')}</span>${wtBadge(i)}${tm}${fx}${i.g?'<span class="dp" style="background:var(--in);color:var(--tx)">👥部分</span>':''}</div>
+      <div class="eta">${info}</div>${i.note?`<div class="nt">📝 ${esc(i.note)}</div>`:''}</div><div class="rc">${L?`<button class="loc" onclick="event.stopPropagation();loc('${sid(i)}')">📍</button>`:''}${l?'':`<button class="dn own" onclick="event.stopPropagation();doneTog('${i.u}')" title="玩過了">✓</button>`}</div></div></div>`;
 }
 function up(u,f,v){const i=it.find(x=>x.u===u);if(!i)return;i[f]=v;save();render()}
 function del(u){it=it.filter(i=>i.u!==u);save();render();lib();toast('已移除')}
@@ -430,7 +430,7 @@ function openSheet(u){
   if(RO)return;
   const i=it.find(x=>x.u===u);if(!i||shU===u)return;shU=u;shT=Date.now();
   $('sh-n').value=i.n;$('sh-m').value=i.note||'';$('sh-tw').style.display=(i.c==='show'||i.c==='food')?'':'none';$('sh-tm').value=i.tm||'';
-  $('sh-ww').style.display=i.c==='ride'?'':'none';{const w=(WT[park]||{})[sid(i)];$('sh-w').value=w&&!w.c?w.m:''}$('sh-xw').style.display=i.p?'':'none';$('sh-x').checked=!!i.x;$('sh-p').textContent='¥'+(i.p||0).toLocaleString();
+  $('sh-xw').style.display=i.p?'':'none';$('sh-x').checked=!!i.x;$('sh-p').textContent='¥'+(i.p||0).toLocaleString();
   $('sh-pin').textContent=prTxt(u);$('sh-g').checked=!!i.g;
   $('sh').classList.add('on');
 }
@@ -578,7 +578,7 @@ let MYROOM='';try{MYROOM=localStorage.getItem('tdl_room')||''}catch(e){}
 let RO=!!URLROOM&&URLROOM!==MYROOM,FBU=null,FBP=null,ROD={},pushT=null,SYNC_OK=0,AUTOSW=0;
 
 // ===== 自動排序：設定 =====
-const SETD={open:540,close:1260,lunch:720,dinner:1080,brk:0,fw:5,fq:20,dpaAt:0};
+const SETD={open:540,close:1260,lunch:720,dinner:1080,brk:0,fw:5,fq:20,capM:45,dpaAt:0};let NOLIVE=false;
 const SET={land:{...SETD},sea:{...SETD}},PLAN={land:null,sea:null};
 const normPlan=p=>p&&p.seq?{...p,seq:(p.seq||[]).filter(Boolean),late:(p.late||[]).filter(Boolean),tips:(p.tips||[]).filter(Boolean)}:null;
 try{const s=JSON.parse(localStorage.getItem('tdl_set')||'{}');['land','sea'].forEach(p=>Object.assign(SET[p],s[p]||{}));const pl=JSON.parse(localStorage.getItem('tdl_plan')||'{}');['land','sea'].forEach(p=>{PLAN[p]=normPlan(pl[p])})}catch(e){}
@@ -600,31 +600,42 @@ const PARADE=()=>D.filter(d=>d.k===park&&d.c==='show'&&d.a==='全園區'&&d.d>=3
 // 走路分鐘：直線距離 ×1.3 繞路、每分鐘 60 公尺；遊行時段跨區再 ×1.5
 function walkMin(a,b,t){if(!a||!b)return 8;const m=px2m(a,b);let w=m*1.3/60;if(m>350&&PARADE().some(([s,e])=>t>=s&&t<=e))w*=1.5;return Math.max(1,Math.round(w+1))}
 // 排隊分鐘：3 小時內的實際/手填資料優先，沒有就依熱門程度估
+// 排隊分鐘：只用 3 小時內自動抓到的即時資料；沒有就回報「沒資料」(nd)，排程只看距離和必玩
 function iwait(i){
-  if(i.c!=='ride')return{m:i.c==='food'&&!i.tm?10:0,e:0};
-  if(i.x&&i.dt)return{m:5,e:0};
+  if(i.c!=='ride')return{m:i.c==='food'&&!i.tm?10:0};
+  if(i.x&&i.dt)return{m:5};
+  if(NOLIVE)return{m:0,nd:1};
   const w=(WT[park]||{})[sid(i)];
-  if(w&&Date.now()-w.t<3*3600e3)return w.c?{c:1,m:0,e:0}:{m:+w.m||0,e:0};
-  return{m:ityp(i),e:1};
+  if(w&&w.a&&Date.now()-w.t<3*3600e3)return w.c?{c:1,m:0}:{m:+w.m||0};
+  return{m:0,nd:1};
 }
-// 平常大概排多久（依 DPA 價格當熱門程度）；拿來判斷「現在比平常短」
-function ityp(i){if(i.c!=='ride')return 0;const p=(D.find(x=>x.id===sid(i))||{}).p||0;return p>=2000?60:p>=1500?45:p>=1000?30:15}
-const planSig=()=>{const S=SET[park];return JSON.stringify([it.map(i=>[i.u,i.done?1:0,i.pr||'',i.x?1:0,i.dt||'',i.tm||'']),S.open,S.close,S.lunch,S.dinner,S.brk,S.fw,S.fq,Object.keys(WT[park]||{}).sort().map(k=>{const w=WT[park][k];return k+(w.c?'c':w.m)})])};
+function inHours(){const n=tkNow(),S=SET[park];return n>=S.open&&n<S.close}
+// 清掉以前手動填的等候時間
+['land','sea'].forEach(p=>{const o=WT[p]||{};Object.keys(o).forEach(k=>{if(!o[k]||!o[k].a)delete o[k]})});
+const planSig=()=>{const S=SET[park];return JSON.stringify([it.map(i=>[i.u,i.done?1:0,i.pr||'',i.x?1:0,i.dt||'',i.tm||'',i.force?1:0]),S.open,S.close,S.lunch,S.dinner,S.brk,S.fw,S.fq,S.capM,inHours()?1:0,Object.keys(WT[park]||{}).sort().map(k=>{const w=WT[park][k];return k+(w.c?'c':w.m)})])};
 function ensurePlan(){if(RO)return;const P=PLAN[park];if(!P||P.sig!==planSig())replan(false)}
 
 // ===== 自動排序：主程式 =====
 function replan(full){
   const S=SET[park],now=tkNow();let t=now,note='';
-  if(t<S.open||t>=S.close-30){t=S.open;note='現在不是營業時間，先以 '+fmt(S.open)+' 入園試算'}
+  if(t<S.open||t>=S.close-30){t=S.open;note='現在不是營業時間，先以 '+fmt(S.open)+' 入園試算（不看排隊資料）'}
+  NOLIVE=!!note;
   let pos,where;
   if(ME&&ME.p&&ME.k===park){pos=ME.p;where=ME.sim?'從模擬位置出發':'從你目前的位置出發'}
   else{const dn=it.filter(i=>i.done&&ipos(i)).sort((a,b)=>b.done-a.done)[0];if(dn){pos=ipos(dn);where='從剛玩完的「'+dn.n+'」出發'}else{pos=ENT[park];where='從入口出發'}}
   const rem=it.filter(i=>!i.done),meal=new Map(),mt=[S.lunch,S.dinner].filter(x=>x>0);
   rem.filter(i=>i.c==='food'&&!i.tm).forEach((i,k)=>{if(mt[k]!=null)meal.set(i.u,mt[k])});
-  const fixed=[],late=[];let free=[];
+  const fixed=[],late=[],over=[];let free=[];
   rem.forEach(i=>{const f=i.x&&i.dt?pm(i.dt):i.tm?(i.c==='show'?pm(i.tm)-10:pm(i.tm)):meal.has(i.u)?meal.get(i.u):null;if(f!=null)fixed.push({i,ft:f});else free.push(i)});
   fixed.sort((a,b)=>a.ft-b.ft);
-  free=free.filter(i=>{if(i.c==='show'&&!i.tm&&(D.find(x=>x.id===sid(i))||{}).ts){late.push({u:i.u,why:'還沒選場次，長按這一項設定時間'});return false}if(iwait(i).c){late.push({u:i.u,why:'休止中，恢復後會再排進來'});return false}return true});
+  free=free.filter(i=>{
+    const w=iwait(i);
+    if(i.c==='show'&&!i.tm&&(D.find(x=>x.id===sid(i))||{}).ts){late.push({u:i.u,why:'還沒抽中或買 DPA，拿到後長按填場次時間'});return false}
+    if(w.c){late.push({u:i.u,why:'休止中，恢復後會再排進來'});return false}
+    if(i.c==='ride'&&i.p&&!i.dt){late.push({u:i.u,why:'沒買到 DPA，買到後點 ⚡DPA 填時間就會排回來'});return false}
+    const cap=ipr(i)==='m'?S.capM:S.fq;
+    if(i.c==='ride'&&!w.nd&&w.m>cap&&!i.force){late.push({u:i.u,why:'現在排 '+w.m+' 分，超過上限 '+cap+' 分',over:1});over.push({i,w:w.m});return false}
+    return true});
   const seq=[],P0=PLAN[park],lockU=!full&&P0&&P0.seq?(P0.seq.find(x=>x.u)||{}).u:null;
   let lastB=t,first=true,guard=0;
   while(guard++<400){
@@ -633,7 +644,7 @@ function replan(full){
     if(S.brk>0&&t-lastB>=S.brk*60){seq.push({b:1,eta:t,d:15});t+=15;lastB=t}
     let pick=null;
     if(free.length){
-      const C=free.map(i=>{const w=iwait(i),p=ipos(i);return{i,p,wk:walkMin(pos,p,t),wq:w.m,e:w.e,d:idur(i)}}).sort((a,b)=>a.wk-b.wk);
+      const C=free.map(i=>{const w=iwait(i),p=ipos(i);return{i,p,wk:walkMin(pos,p,t),wq:w.m,nd:w.nd,d:idur(i)}}).sort((a,b)=>a.wk-b.wk);
       const fixLeft=fixed.reduce((s,f)=>s+idur(f.i)+5,0),mustLeft=C.filter(c=>ipr(c.i)==='m').reduce((s,c)=>s+c.wq+c.d+6,0);
       const tight=t+mustLeft+fixLeft>S.close-15;
       const ok=c=>{const end=t+c.wk+c.wq+c.d;if(end>S.close)return false;if(F&&end+walkMin(c.p||pos,ipos(F.i),end)>F.ft)return false;return true};
@@ -645,12 +656,13 @@ function replan(full){
         if(!A.length&&!tight)A=C.filter(ok);
       }
       if(A.length){
-        const rope=t<S.open+40,sc=c=>c.wk+c.d+(c.e?0:0.8*(c.wq-ityp(c.i)))-(ipr(c.i)==='m'?3:0);
+        const rope=t<S.open+40,Fp=F&&F.ft-t<=90?ipos(F.i):null,base=Fp?walkMin(pos,Fp,t):0;
+        const sc=c=>c.wk+c.wq+c.d-(ipr(c.i)==='m'?3:0)+(Fp?Math.max(0,walkMin(c.p||pos,Fp,t)-base)*1.5:0);
         pick=A.slice().sort((a,b)=>rope?((ipr(b.i)==='m')-(ipr(a.i)==='m'))||(b.wq-a.wq)||(a.wk-b.wk):sc(a)-sc(b))[0];
       }
     }
     first=false;
-    if(pick){seq.push({u:pick.i.u,eta:t+pick.wk,wk:pick.wk,wq:pick.wq,e:pick.e,d:pick.d});t+=pick.wk+pick.wq+pick.d;if(pick.p)pos=pick.p;free=free.filter(i=>i!==pick.i);continue}
+    if(pick){seq.push({u:pick.i.u,eta:t+pick.wk,wk:pick.wk,wq:pick.wq,nd:pick.nd,d:pick.d});t+=pick.wk+pick.wq+pick.d;if(pick.p)pos=pick.p;free=free.filter(i=>i!==pick.i);continue}
     if(F){
       const p=ipos(F.i),wk=walkMin(pos,p,t),arr=t+wk,st=Math.max(arr,F.ft),wq=F.i.c==='ride'?5:0,d=idur(F.i);
       seq.push({u:F.i.u,eta:st,wk,wq,d,fx:F.i.x&&F.i.dt?'dpa':F.i.c==='show'&&F.i.tm?'show':'meal',lt:arr>F.ft+10?1:0});
@@ -663,9 +675,11 @@ function replan(full){
   const fj=seq.findIndex(x=>x.fx);
   if(fj>=0){const x=seq[fj],i=it.find(y=>y.u===x.u),lab=x.fx==='dpa'?'DPA':x.fx==='show'?'表演':'用餐',at=x.fx==='dpa'?i.dt:x.fx==='show'?i.tm:fmt(x.eta),k=seq.slice(0,fj).filter(y=>y.u).length;
     tips.push({w:x.lt?1:0,t:(x.lt?'⚠️ 可能趕不上：':'🔔 ')+at+' '+i.n+'（'+lab+'），'+(k?'玩完第 '+k+' 項就往那裡走':'現在就往那裡走')+'（走路約 '+x.wk+' 分）'})}
-  const dc=rem.filter(i=>i.c==='ride'&&i.p&&i.x&&!i.dt);
+  const dc=rem.filter(i=>i.c==='ride'&&i.p&&!i.dt&&!iwait(i).c);
   if(dc.length){const best=dc.map(i=>({i,w:iwait(i).m,m:ipr(i)==='m'})).sort((a,b)=>(b.m-a.m)||(b.w-a.w))[0],nx=S.dpaAt?S.dpaAt+3600e3:0,can=!nx||Date.now()>=nx||it.some(i=>i.dt&&pm(i.dt)<=now);
-    tips.push({w:0,t:can?'🎟 可以買下一張 DPA：建議「'+best.i.n+'」（排隊約 '+best.w+' 分）':'🎟 下一張 DPA 約 '+tkClock(nx)+' 後可買，先準備「'+best.i.n+'」'})}
+    const bw=iwait(best.i).nd?'':'（現在排 '+best.w+' 分）';
+    tips.push({w:0,t:can?'🎟 可以買下一張 DPA：建議「'+best.i.n+'」'+bw:'🎟 下一張 DPA 約 '+tkClock(nx)+' 後可買，先準備「'+best.i.n+'」'})}
+  if(over.length)tips.push({w:0,t:'⏳ '+over.map(o=>o.i.n+' 排 '+o.w+' 分').join('、')+'，超過排隊上限。想排的話到下面「今天可能來不及」按「照樣排」'});
   const pw=PARADE().find(([s,e])=>seq.some(x=>x.eta>=s&&x.eta<=e));
   if(pw)tips.push({w:0,t:'🎉 '+fmt(pw[0]+15)+' 有遊行，前後跨區走路時間已加長'});
   PLAN[park]={at:Date.now(),where,seq,late,tips,sig:planSig()};savePlan();
@@ -674,6 +688,7 @@ function replan(full){
 // ===== 行程操作 =====
 function prTxt(u){const i=it.find(x=>x.u===u);return ipr(i)==='m'?'⭐ 必玩（點一下改成「有空再玩」）':'🫧 有空再玩（點一下改成「必玩」）'}
 function prTog(u){if(RO)return;const i=it.find(x=>x.u===u);if(!i)return;i.pr=ipr(i)==='m'?'f':'m';save();render();toast(i.pr==='m'?'⭐ 設為必玩':'🫧 設為有空再玩')}
+function forceTog(u){if(RO)return;const i=it.find(x=>x.u===u);if(!i)return;i.force=!i.force;save();render();toast(i.force?'已設為照樣排，不管排隊多久':'已取消照樣排')}
 function doneTog(u){if(RO)return;const i=it.find(x=>x.u===u);if(!i)return;i.done=i.done?0:Date.now();save();render();toast(i.done?'✓ 玩過了，已接著排好':'已取消「玩過」')}
 async function refresh(){
   if(RO)return;toast('定位、更新等候時間中…');
@@ -685,9 +700,9 @@ async function refresh(){
 }
 
 // ===== 設定頁 =====
-function stOpen(){if(RO)return;const S=SET[park];$('st-pk').textContent=park==='sea'?'海洋':'陸地';$('st-open').value=fmt(S.open);$('st-close').value=fmt(S.close);$('st-lunch').value=S.lunch?fmt(S.lunch):'';$('st-dinner').value=S.dinner?fmt(S.dinner):'';$('st-brk').value=String(S.brk||0);$('st-fw').value=S.fw;$('st-fq').value=S.fq;syncUi();$('st').classList.add('on')}
+function stOpen(){if(RO)return;const S=SET[park];$('st-pk').textContent=park==='sea'?'海洋':'陸地';$('st-open').value=fmt(S.open);$('st-close').value=fmt(S.close);$('st-lunch').value=S.lunch?fmt(S.lunch):'';$('st-dinner').value=S.dinner?fmt(S.dinner):'';$('st-brk').value=String(S.brk||0);$('st-fw').value=S.fw;$('st-fq').value=S.fq;$('st-cm').value=S.capM;syncUi();$('st').classList.add('on')}
 function stClose(){$('st').classList.remove('on')}
-function stSave(){const S=SET[park];S.open=pm($('st-open').value)??S.open;S.close=pm($('st-close').value)??S.close;S.lunch=pm($('st-lunch').value)||0;S.dinner=pm($('st-dinner').value)||0;S.brk=+$('st-brk').value||0;S.fw=Math.max(1,+$('st-fw').value||5);S.fq=Math.max(0,+$('st-fq').value||0);saveSet();render()}
+function stSave(){const S=SET[park];S.open=pm($('st-open').value)??S.open;S.close=pm($('st-close').value)??S.close;S.lunch=pm($('st-lunch').value)||0;S.dinner=pm($('st-dinner').value)||0;S.brk=+$('st-brk').value||0;S.fw=Math.max(1,+$('st-fw').value||5);S.fq=Math.max(0,+$('st-fq').value||0);S.capM=Math.max(5,+$('st-cm').value||45);saveSet();render()}
 
 // ===== 同步：只有登入的你能改，其他人跟隨 =====
 function fbLoad(){
@@ -757,7 +772,6 @@ function ui(){
   const s=park==='sea';
   document.body.classList.toggle('sea',s);
   $('pk-land').classList.toggle('on',!s);$('pk-sea').classList.toggle('on',s);
-  $('ttl').textContent=s?'🌊 東京迪士尼海洋一日遊':'🏰 東京迪士尼樂園一日遊';
   document.title=s?'東京迪士尼海洋一日遊行程':'東京迪士尼樂園一日遊行程';
 }
 function setDir(d){DIRS[park]=d;saveDir();ui();render();lib();toast('已設為'+(d==='cw'?'順':'逆')+'時針，行程已重新排列')}
@@ -1006,7 +1020,8 @@ function meCenter(){
 })();
 
 // ===== 啟動 =====
-load();CUR[park]=snap();ui();render();syncInit();
+try{history.scrollRestoration='manual'}catch(e){}
+load();CUR[park]=snap();ui();render();syncInit();window.scrollTo(0,0);
 </script>
 </body>
 </html>
